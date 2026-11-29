@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Caffeine</string>
+    <string name="widget_name">Caffeine Control</string>
+    <string name="widget_description">Keep your Nothing screen awake with 15m, 30m, 45m, 1h, or Infinite presets.</string>
+    <string name="tile_label">Caffeine</string>
+    <string name="notification_channel_name">Caffeine Wake Lock</string>
+    <string name="notification_channel_description">Displays active keep-screen-awake countdown and quick controls.</string>
+    <string name="notification_title_active">CAFFEINE // AWAKE</string>
+    <string name="notification_text_infinite">Display locked awake indefinitely</string>
+    <string name="notification_action_extend">+5 MIN</string>
+    <string name="notification_action_stop">STOP</string>
+    <string name="preset_15m_short">15m</string>
+    <string name="preset_30m_short">30m</string>
+    <string name="preset_45m_short">45m</string>
+    <string name="preset_1h_short">1h</string>
+    <string name="preset_inf_short">∞</string>
+    <string name="widget_title">CAFFEINE</string>
+    <string name="widget_standby">STANDBY</string>
+    <string name="widget_toggle_cd">Toggle Caffeine</string>
+</resources>

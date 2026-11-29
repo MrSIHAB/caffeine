@@ -1,0 +1,310 @@
+package com.example
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.CaffeineViewModel
+import com.example.ui.screens.CaffeineHomeScreen
+import com.example.ui.screens.WidgetSetupScreen
+import com.example.ui.theme.CaffeineTheme
+import com.example.ui.theme.NothingRed
+
+private enum class CaffeineTab(val label: String) {
+  CAFFEINE("CAFFEINE"),
+  WIDGET("WIDGET & OS"),
+}
+
+class MainActivity : ComponentActivity() {
+
+  private val viewModel: CaffeineViewModel by viewModels()
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge()
+
+    setContent {
+      val state by viewModel.state.collectAsStateWithLifecycle()
+      val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
+      val widgetCount by viewModel.activeWidgetCount.collectAsStateWithLifecycle()
+
+      // Keep window screen-on flag synced while Activity is foregrounded and Caffeine is active
+      LaunchedEffect(state.isActive) {
+        if (state.isActive) {
+          window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+          window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+      }
+
+      DisposableEffect(Unit) {
+        onDispose {
+          // Service wake lock manages background state independently
+        }
+      }
+
+      CaffeineTheme {
+        CaffeineAppShell(
+          viewModel = viewModel,
+          state = state,
+          telemetry = telemetry,
+          widgetCount = widgetCount,
+        )
+      }
+    }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    viewModel.refreshTelemetryAndWidgets()
+  }
+}
+
+@Composable
+private fun CaffeineAppShell(
+  viewModel: CaffeineViewModel,
+  state: com.example.model.CaffeineState,
+  telemetry: com.example.model.DeviceTelemetry,
+  widgetCount: Int,
+) {
+  val context = LocalContext.current
+  var currentTab by rememberSaveable { mutableStateOf(CaffeineTab.CAFFEINE) }
+  var hasNotificationPermission by rememberSaveable {
+    mutableStateOf(
+      Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+          PackageManager.PERMISSION_GRANTED
+    )
+  }
+
+  val notificationPermissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      hasNotificationPermission = granted
+    }
+
+  val requestNotifIfNeeded: () -> Unit = {
+    if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+          PackageManager.PERMISSION_GRANTED
+    ) {
+      notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+  }
+
+  // Handle back gesture from secondary tab cleanly
+  BackHandler(enabled = currentTab != CaffeineTab.CAFFEINE) {
+    currentTab = CaffeineTab.CAFFEINE
+  }
+
+  BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val isExpanded = maxWidth >= 600.dp
+
+    if (isExpanded) {
+      Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.safeDrawing,
+      ) { innerPadding ->
+        Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+          NavigationRail(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+          ) {
+            CaffeineTab.entries.forEach { tab ->
+              val selected = currentTab == tab
+              NavigationRailItem(
+                selected = selected,
+                onClick = { currentTab = tab },
+                icon = {
+                  Icon(
+                    imageVector =
+                      if (tab == CaffeineTab.CAFFEINE) {
+                        if (selected) Icons.Filled.Coffee else Icons.Outlined.Coffee
+                      } else {
+                        if (selected) Icons.Filled.Widgets else Icons.Outlined.Widgets
+                      },
+                    contentDescription = tab.label,
+                  )
+                },
+                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                colors =
+                  NavigationRailItemDefaults.colors(
+                    selectedIconColor = Color.White,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = NothingRed,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                  ),
+                modifier = Modifier.testTag("nav_${tab.name.lowercase()}"),
+              )
+            }
+          }
+
+          Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+            TabContent(
+              currentTab = currentTab,
+              isWideLayout = true,
+              state = state,
+              telemetry = telemetry,
+              widgetCount = widgetCount,
+              hasNotificationPermission = hasNotificationPermission,
+              viewModel = viewModel,
+              onRequestNotificationIfNeeded = requestNotifIfNeeded,
+            )
+          }
+        }
+      }
+    } else {
+      Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        bottomBar = {
+          NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            windowInsets = WindowInsets.navigationBars,
+          ) {
+            CaffeineTab.entries.forEach { tab ->
+              val selected = currentTab == tab
+              NavigationBarItem(
+                selected = selected,
+                onClick = { currentTab = tab },
+                icon = {
+                  Icon(
+                    imageVector =
+                      if (tab == CaffeineTab.CAFFEINE) {
+                        if (selected) Icons.Filled.Coffee else Icons.Outlined.Coffee
+                      } else {
+                        if (selected) Icons.Filled.Widgets else Icons.Outlined.Widgets
+                      },
+                    contentDescription = tab.label,
+                  )
+                },
+                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                colors =
+                  NavigationBarItemDefaults.colors(
+                    selectedIconColor = Color.White,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = NothingRed,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                  ),
+                modifier = Modifier.testTag("nav_${tab.name.lowercase()}"),
+              )
+            }
+          }
+        },
+      ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+          TabContent(
+            currentTab = currentTab,
+            isWideLayout = false,
+            state = state,
+            telemetry = telemetry,
+            widgetCount = widgetCount,
+            hasNotificationPermission = hasNotificationPermission,
+            viewModel = viewModel,
+            onRequestNotificationIfNeeded = requestNotifIfNeeded,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun TabContent(
+  currentTab: CaffeineTab,
+  isWideLayout: Boolean,
+  state: com.example.model.CaffeineState,
+  telemetry: com.example.model.DeviceTelemetry,
+  widgetCount: Int,
+  hasNotificationPermission: Boolean,
+  viewModel: CaffeineViewModel,
+  onRequestNotificationIfNeeded: () -> Unit,
+) {
+  when (currentTab) {
+    CaffeineTab.CAFFEINE ->
+      CaffeineHomeScreen(
+        state = state,
+        telemetry = telemetry,
+        isWideLayout = isWideLayout,
+        onToggleCaffeine = {
+          if (!state.isActive) onRequestNotificationIfNeeded()
+          viewModel.onToggleCaffeine()
+        },
+        onSelectDuration = { duration ->
+          if (state.isActive) onRequestNotificationIfNeeded()
+          viewModel.onSelectDuration(duration)
+        },
+        onIncreaseDuration = viewModel::onIncreaseDuration,
+        onDecreaseDuration = viewModel::onDecreaseDuration,
+        onExtendFiveMinutes = viewModel::onExtendFiveMinutes,
+      )
+
+    CaffeineTab.WIDGET ->
+      WidgetSetupScreen(
+        state = state,
+        activeWidgetCount = widgetCount,
+        hasNotificationPermission = hasNotificationPermission,
+        onIncreaseDuration = viewModel::onIncreaseDuration,
+        onDecreaseDuration = viewModel::onDecreaseDuration,
+        onToggleCaffeine = {
+          if (!state.isActive) onRequestNotificationIfNeeded()
+          viewModel.onToggleCaffeine()
+        },
+        onToggleAutoStopScreenOff = viewModel::onToggleAutoStopScreenOff,
+        onSelectLowBatteryGuard = viewModel::onSelectLowBatteryGuard,
+        onSelectQuickTileMode = viewModel::onSelectQuickTileMode,
+        onRequestNotificationPermission = onRequestNotificationIfNeeded,
+        onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
+      )
+  }
+}

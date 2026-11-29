@@ -1,0 +1,6 @@
+{
+  "name": "Caffeine",
+  "description": "Nothing Phone (3) inspired keep-screen-awake utility with interactive widget, Quick Settings tile, and 15m/30m/45m/1h/Infinite presets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,798 @@
+package com.example.ui.screens
+
+import android.app.PendingIntent
+import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
+import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AddToHomeScreen
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.model.CaffeineDuration
+import com.example.model.CaffeineState
+import com.example.model.QuickTileMode
+import com.example.model.formatRemainingTime
+import com.example.tile.CaffeineTileService
+import com.example.ui.components.CoffeeCupFillIcon
+import com.example.ui.theme.NothingBorderDark
+import com.example.ui.theme.NothingCharcoal
+import com.example.ui.theme.NothingRed
+import com.example.ui.util.NothingHaptics
+import com.example.widget.CaffeineWidgetProvider
+import kotlin.math.roundToInt
+
+@Composable
+fun WidgetSetupScreen(
+  state: CaffeineState,
+  activeWidgetCount: Int,
+  hasNotificationPermission: Boolean,
+  onIncreaseDuration: () -> Unit,
+  onDecreaseDuration: () -> Unit,
+  onToggleCaffeine: () -> Unit,
+  onToggleAutoStopScreenOff: (Boolean) -> Unit,
+  onSelectLowBatteryGuard: (Int) -> Unit,
+  onSelectQuickTileMode: (QuickTileMode) -> Unit,
+  onRequestNotificationPermission: () -> Unit,
+  onRefreshWidgets: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val context = LocalContext.current
+  val scrollState = rememberScrollState()
+  var pinFeedback by remember { mutableStateOf<String?>(null) }
+  var tileFeedback by remember { mutableStateOf<String?>(null) }
+
+  Column(
+    modifier =
+      modifier
+        .fillMaxSize()
+        .verticalScroll(scrollState)
+        .padding(horizontal = 20.dp, vertical = 12.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Column(
+      modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      // Header
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column {
+          Text(
+            text = "WIDGET & OS",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+          )
+          Text(
+            text = "NOTHING LAUNCHER 2×2 + QUICK SETTINGS",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        Surface(
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surface,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          Text(
+            text = if (activeWidgetCount > 0) "$activeWidgetCount PINNED" else "2×2 WIDGET",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (activeWidgetCount > 0) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+          )
+        }
+      }
+
+      // Live Interactive 2x2 Home Screen Widget Preview
+      Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(
+          modifier = Modifier.padding(16.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.Widgets,
+              contentDescription = null,
+              tint = NothingRed,
+              modifier = Modifier.size(16.dp),
+            )
+            Text(
+              text = "INTERACTIVE 2×2 COFFEE WIDGET",
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+
+          Spacer(modifier = Modifier.height(14.dp))
+
+          // True 2x2 Square Coffee Cup Widget with Swipe Left (+Time), Swipe Right (-Time), Tap (ON/OFF)
+          NothingWidget2x2LiveMirror(
+            state = state,
+            onToggle = onToggleCaffeine,
+            onSwipeLeftIncrease = onIncreaseDuration,
+            onSwipeRightDecrease = onDecreaseDuration,
+          )
+
+          Spacer(modifier = Modifier.height(12.dp))
+
+          Text(
+            text = "TAP CUP TO TOGGLE HEATING · SWIPE LEFT +TIME · SWIPE RIGHT −TIME",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+          )
+
+          Spacer(modifier = Modifier.height(14.dp))
+
+          Button(
+            onClick = {
+              pinFeedback = tryPinWidgetToHome(context)
+              onRefreshWidgets()
+            },
+            modifier = Modifier.fillMaxWidth().height(50.dp).testTag("pin_widget_button"),
+            shape = CircleShape,
+            colors =
+              ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+              ),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.AddToHomeScreen,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+              text = "PIN 2×2 WIDGET TO HOME",
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.Bold,
+            )
+          }
+
+          if (pinFeedback != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+              text = pinFeedback!!,
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = TextAlign.Center,
+            )
+          }
+        }
+      }
+
+      // Quick Settings Tile Mode & Placement Card (Nothing Phone 3 Control Center)
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        val view = LocalView.current
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+              imageVector = Icons.Outlined.Tune,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurface,
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+              text = "NOTHING OS QUICK SETTINGS TILE",
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+
+          Text(
+            text = "TILE TAP BEHAVIOR",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            QuickTileMode.entries.forEach { mode ->
+              val selected = state.quickTileMode == mode
+              Box(
+                modifier =
+                  Modifier
+                    .weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .height(44.dp)
+                    .clip(CircleShape)
+                    .background(
+                      if (selected) NothingRed else MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    .border(
+                      width = 1.dp,
+                      color = if (selected) NothingRed else MaterialTheme.colorScheme.outline,
+                      shape = CircleShape,
+                    )
+                    .clickable {
+                      NothingHaptics.performSwipeDetent(view, hitBoundary = false)
+                      onSelectQuickTileMode(mode)
+                    }
+                    .testTag("tile_mode_${mode.id}"),
+                contentAlignment = Alignment.Center,
+              ) {
+                Text(
+                  text = mode.shortLabel,
+                  style = MaterialTheme.typography.labelSmall,
+                  fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                  color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                  textAlign = TextAlign.Center,
+                  maxLines = 1,
+                  modifier = Modifier.padding(horizontal = 6.dp),
+                )
+              }
+            }
+          }
+
+          Text(
+            text = state.quickTileMode.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+
+          Text(
+            text =
+              "By default, a single tap turns Caffeine ON/OFF and a long-press opens the duration dialog. You can switch single-tap behavior above anytime.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            OutlinedButton(
+              onClick = {
+                val sbm = context.getSystemService(StatusBarManager::class.java)
+                if (sbm == null) {
+                  tileFeedback = "Open Quick Settings → Edit and drag Caffeine into your grid."
+                  return@OutlinedButton
+                }
+                sbm.requestAddTileService(
+                  ComponentName(context, CaffeineTileService::class.java),
+                  context.getString(R.string.tile_label),
+                  Icon.createWithResource(context, R.drawable.ic_caffeine_tile),
+                  context.mainExecutor,
+                ) { resultCode ->
+                  tileFeedback =
+                    when (resultCode) {
+                      StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ->
+                        "Caffeine tile added to Quick Settings."
+                      StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ->
+                        "Caffeine tile is already in Quick Settings."
+                      else ->
+                        "Open Quick Settings → Edit and drag Caffeine into your grid."
+                    }
+                }
+              },
+              shape = CircleShape,
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+              modifier = Modifier.fillMaxWidth().height(48.dp).testTag("add_qs_tile_button"),
+            ) {
+              Text(
+                text = "ADD TILE TO QUICK SETTINGS",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+            }
+
+            if (tileFeedback != null) {
+              Text(
+                text = tileFeedback!!,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+        }
+      }
+
+      // Notification Permission Banner (Android 13+)
+      if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Surface(
+          shape = RoundedCornerShape(22.dp),
+          color = NothingRed.copy(alpha = 0.12f),
+          border = BorderStroke(1.dp, NothingRed.copy(alpha = 0.45f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.NotificationsActive,
+              contentDescription = null,
+              tint = NothingRed,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = "LIVE STATUS NOTIFICATION",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "Allow notifications to view remaining countdown & quick +5m/Stop controls in the shade.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            OutlinedButton(
+              onClick = onRequestNotificationPermission,
+              shape = CircleShape,
+              border = BorderStroke(1.dp, NothingRed),
+              modifier = Modifier.minimumInteractiveComponentSize(),
+            ) {
+              Text("ALLOW", style = MaterialTheme.typography.labelMedium, color = NothingRed)
+            }
+          }
+        }
+      }
+
+      // Hardware Safeguards & Appearance Settings
+      Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+          Text(
+            text = "HARDWARE SAFEGUARDS",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+              Text(
+                text = "Auto-stop when screen locks",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "Releases wake lock automatically if you press the power key.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            Switch(
+              checked = state.autoStopOnScreenOff,
+              onCheckedChange = onToggleAutoStopScreenOff,
+              modifier = Modifier.testTag("auto_stop_switch"),
+              colors =
+                SwitchDefaults.colors(
+                  checkedThumbColor = Color.White,
+                  checkedTrackColor = NothingRed,
+                ),
+            )
+          }
+
+          Column {
+            Text(
+              text = "Low-battery safeguard (unplugged)",
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              listOf(0 to "OFF", 10 to "10%", 15 to "15%", 20 to "20%").forEach { (pct, label) ->
+                val selected = state.lowBatteryGuardPercent == pct
+                Box(
+                  modifier =
+                    Modifier
+                      .weight(1f)
+                      .minimumInteractiveComponentSize()
+                      .height(44.dp)
+                      .clip(CircleShape)
+                      .background(
+                        if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceVariant
+                      )
+                      .clickable { onSelectLowBatteryGuard(pct) }
+                      .testTag("battery_guard_$pct"),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    color =
+                      if (selected) MaterialTheme.colorScheme.onPrimary
+                      else MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+
+      DeveloperCreditCard()
+
+      Spacer(modifier = Modifier.height(16.dp))
+    }
+  }
+}
+
+@Composable
+private fun DeveloperCreditCard() {
+  val uriHandler = LocalUriHandler.current
+  val openSafely: (String) -> Unit = { url ->
+    try {
+      uriHandler.openUri(url)
+    } catch (_: Exception) {
+    }
+  }
+
+  Surface(
+    shape = RoundedCornerShape(22.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    modifier = Modifier.fillMaxWidth().testTag("developer_credit_card"),
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Box(
+            modifier =
+              Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(NothingRed)
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = "DEVELOPER",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        Surface(
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          Text(
+            text = "@MRSIHAB",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+          )
+        }
+      }
+
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+          text = "Shoaib Hossain",
+          style = MaterialTheme.typography.titleLarge,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = "Software Engineer & Open-Source Contributor · Web, Mobile, Desktop & Backend",
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = "STACK: TS · DART · GO · FLUTTER · DENO · REACT · NODE",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        DeveloperLinkPill(
+          label = "GITHUB",
+          icon = Icons.Outlined.Code,
+          onClick = { openSafely("https://github.com/MrSIHAB") },
+          modifier = Modifier.weight(1f).testTag("dev_link_github"),
+        )
+        DeveloperLinkPill(
+          label = "WEB",
+          icon = Icons.Outlined.Language,
+          onClick = { openSafely("https://port.sihab.deno.net") },
+          modifier = Modifier.weight(1f).testTag("dev_link_website"),
+        )
+        DeveloperLinkPill(
+          label = "EMAIL",
+          icon = Icons.Outlined.Email,
+          onClick = { openSafely("mailto:hossainshiaib4@gmail.com") },
+          modifier = Modifier.weight(1f).testTag("dev_link_email"),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun DeveloperLinkPill(
+  label: String,
+  icon: androidx.compose.ui.graphics.vector.ImageVector,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Row(
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .height(48.dp)
+        .clip(CircleShape)
+        .background(MaterialTheme.colorScheme.surfaceVariant)
+        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 10.dp),
+    horizontalArrangement = Arrangement.Center,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = label,
+      tint = MaterialTheme.colorScheme.onSurface,
+      modifier = Modifier.size(15.dp),
+    )
+    Spacer(modifier = Modifier.width(6.dp))
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.Bold,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+    Spacer(modifier = Modifier.width(3.dp))
+    Icon(
+      imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+      contentDescription = null,
+      tint = NothingRed,
+      modifier = Modifier.size(12.dp),
+    )
+  }
+}
+
+@Composable
+private fun NothingWidget2x2LiveMirror(
+  state: CaffeineState,
+  onToggle: () -> Unit,
+  onSwipeLeftIncrease: () -> Unit,
+  onSwipeRightDecrease: () -> Unit,
+) {
+  val view = LocalView.current
+  val shownDuration =
+    if (state.isActive) (state.activeDuration ?: state.selectedDuration) else state.selectedDuration
+  val currentDuration by rememberUpdatedState(shownDuration)
+  val currentIncrease by rememberUpdatedState(onSwipeLeftIncrease)
+  val currentDecrease by rememberUpdatedState(onSwipeRightDecrease)
+
+  val timerInsideCup =
+    when {
+      !state.isActive -> shownDuration.shortLabel
+      shownDuration == CaffeineDuration.INFINITE -> "∞"
+      else -> formatRemainingTime(state.remainingMs)
+    }
+
+  var dragAccumulator by remember { mutableFloatStateOf(0f) }
+  var isDragging by remember { mutableStateOf(false) }
+
+  val animatedOffset by
+    animateFloatAsState(
+      targetValue = if (isDragging) dragAccumulator.coerceIn(-46f, 46f) else 0f,
+      animationSpec = spring(dampingRatio = 0.65f, stiffness = 480f),
+      label = "widget_swipe_offset",
+    )
+
+  val animatedScale by
+    animateFloatAsState(
+      targetValue = if (isDragging) 0.97f else 1f,
+      animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
+      label = "widget_swipe_scale",
+    )
+
+  Box(
+    modifier =
+      Modifier
+        .size(196.dp)
+        .aspectRatio(1f)
+        .scale(animatedScale)
+        .offset { IntOffset(animatedOffset.roundToInt(), 0) }
+        .clip(RoundedCornerShape(26.dp))
+        .background(NothingCharcoal)
+        .border(
+          width = 1.dp,
+          color = if (state.isActive) NothingRed.copy(alpha = 0.55f) else NothingBorderDark,
+          shape = RoundedCornerShape(26.dp),
+        )
+        .pointerInput(Unit) {
+          val stepThresholdPx = 62f
+          detectHorizontalDragGestures(
+            onDragStart = {
+              dragAccumulator = 0f
+              isDragging = true
+            },
+            onHorizontalDrag = { _, dragAmount ->
+              dragAccumulator += dragAmount
+              if (dragAccumulator <= -stepThresholdPx) {
+                dragAccumulator += stepThresholdPx
+                val atMax = currentDuration == CaffeineDuration.INFINITE
+                NothingHaptics.performSwipeDetent(view, hitBoundary = atMax)
+                if (!atMax) currentIncrease()
+              } else if (dragAccumulator >= stepThresholdPx) {
+                dragAccumulator -= stepThresholdPx
+                val atMin = currentDuration == CaffeineDuration.FIFTEEN_MIN
+                NothingHaptics.performSwipeDetent(view, hitBoundary = atMin)
+                if (!atMin) currentDecrease()
+              }
+            },
+            onDragEnd = {
+              dragAccumulator = 0f
+              isDragging = false
+            },
+            onDragCancel = {
+              dragAccumulator = 0f
+              isDragging = false
+            },
+          )
+        }
+        .clickable {
+          NothingHaptics.performHeatingToggle(view, turningOn = !state.isActive)
+          onToggle()
+        }
+        .padding(14.dp)
+        .testTag("widget_preview_2x2"),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxSize(),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+      CoffeeCupFillIcon(
+        isActive = state.isActive,
+        isInfiniteMode = shownDuration == CaffeineDuration.INFINITE,
+        progressFraction = state.progressFraction,
+        timerText = timerInsideCup,
+        modifier = Modifier.weight(1f).fillMaxWidth().padding(4.dp),
+      )
+
+      // Minimal 5-Dot Nothing Preset Indicator (15m, 30m, 45m, 1h, ∞)
+      Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        CaffeineDuration.entries.forEach { preset ->
+          val activeDot = preset == shownDuration
+          Box(
+            modifier =
+              Modifier
+                .size(if (activeDot) 6.dp else 5.dp)
+                .clip(CircleShape)
+                .background(if (activeDot) NothingRed else Color(0xFF34343A))
+          )
+        }
+      }
+    }
+  }
+}
+
+private fun tryPinWidgetToHome(context: Context): String {
+  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+    return "Long-press your Nothing home screen, tap Widgets, and drag Caffeine Control onto your screen."
+  }
+  val appWidgetManager = AppWidgetManager.getInstance(context)
+  if (!appWidgetManager.isRequestPinAppWidgetSupported) {
+    return "Your current launcher doesn't support one-tap pinning. Long-press your home screen -> Widgets -> Caffeine."
+  }
+  val provider = ComponentName(context, CaffeineWidgetProvider::class.java)
+  val callbackIntent = Intent(context, CaffeineWidgetProvider::class.java)
+  val successCallback =
+    PendingIntent.getBroadcast(
+      context,
+      400,
+      callbackIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+  val requested = appWidgetManager.requestPinAppWidget(provider, null, successCallback)
+  return if (requested) {
+    "2×2 Caffeine widget pin prompt sent to your launcher."
+  } else {
+    "Long-press your home screen -> Widgets -> Caffeine to add the 2×2 widget."
+  }
+}
