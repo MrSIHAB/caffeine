@@ -98,7 +98,8 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           progressFraction = state.progressFraction,
           timerText = timerInsideCup,
         )
-      views.setImageViewBitmap(R.id.widget_coffee_toggle, cupBitmap)
+      views.setImageViewBitmap(R.id.widget_cup_slot_0, cupBitmap)
+      views.setImageViewBitmap(R.id.widget_cup_slot_1, cupBitmap)
 
       val togglePendingIntent =
         CaffeineService.buildServicePendingIntent(
@@ -109,7 +110,9 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           fromWidget = true,
         )
       views.setOnClickPendingIntent(R.id.widget_root, togglePendingIntent)
-      views.setOnClickPendingIntent(R.id.widget_coffee_toggle, togglePendingIntent)
+      views.setOnClickPendingIntent(R.id.widget_cup_flipper, togglePendingIntent)
+      views.setOnClickPendingIntent(R.id.widget_cup_slot_0, togglePendingIntent)
+      views.setOnClickPendingIntent(R.id.widget_cup_slot_1, togglePendingIntent)
 
       val dotIds =
         intArrayOf(
@@ -127,6 +130,29 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           else R.drawable.widget_step_dot_inactive,
         )
       }
+
+      val prevDuration = CaffeineDuration.entries[(activeIdx - 1).coerceAtLeast(0)]
+      val nextDuration =
+        CaffeineDuration.entries[(activeIdx + 1).coerceAtMost(CaffeineDuration.entries.lastIndex)]
+
+      val prevPendingIntent =
+        CaffeineService.buildServicePendingIntent(
+          context = context,
+          requestCode = 202,
+          action = CaffeineService.ACTION_SELECT_PRESET,
+          durationId = prevDuration.id,
+          fromWidget = true,
+        )
+      val nextPendingIntent =
+        CaffeineService.buildServicePendingIntent(
+          context = context,
+          requestCode = 203,
+          action = CaffeineService.ACTION_SELECT_PRESET,
+          durationId = nextDuration.id,
+          fromWidget = true,
+        )
+      views.setOnClickPendingIntent(R.id.widget_prev_btn, prevPendingIntent)
+      views.setOnClickPendingIntent(R.id.widget_next_btn, nextPendingIntent)
 
       appWidgetManager.updateAppWidget(appWidgetId, views)
     }
