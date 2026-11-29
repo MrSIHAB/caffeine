@@ -8,13 +8,25 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +36,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +45,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.Code
@@ -55,6 +68,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -64,14 +78,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.CaffeineDuration
@@ -85,7 +101,8 @@ import com.example.ui.theme.NothingCharcoal
 import com.example.ui.theme.NothingRed
 import com.example.ui.util.NothingHaptics
 import com.example.widget.CaffeineWidgetProvider
-import kotlin.math.roundToInt
+import kotlin.math.abs
+import kotlin.math.hypot
 
 @Composable
 fun WidgetSetupScreen(
@@ -194,7 +211,7 @@ fun WidgetSetupScreen(
           Spacer(modifier = Modifier.height(12.dp))
 
           Text(
-            text = "TAP CUP TO TOGGLE HEATING · SWIPE LEFT +TIME · SWIPE RIGHT −TIME",
+            text = "TAP CUP TO TOGGLE · SWIPE LEFT/RIGHT OR TAP ‹ › TO ADJUST TIME",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -657,11 +674,17 @@ private fun NothingWidget2x2LiveMirror(
   onSwipeRightDecrease: () -> Unit,
 ) {
   val view = LocalView.current
+  val density = LocalDensity.current
+  val stepThresholdPx = remember(density) { with(density) { 24.dp.toPx() } }
+  val minFlickPx = remember(density) { with(density) { 9.dp.toPx() } }
+
   val shownDuration =
     if (state.isActive) (state.activeDuration ?: state.selectedDuration) else state.selectedDuration
   val currentDuration by rememberUpdatedState(shownDuration)
   val currentIncrease by rememberUpdatedState(onSwipeLeftIncrease)
   val currentDecrease by rememberUpdatedState(onSwipeRightDecrease)
+  val currentToggle by rememberUpdatedState(onToggle)
+  val currentActive by rememberUpdatedState(state.isActive)
 
   val timerInsideCup =
     when {
@@ -672,20 +695,37 @@ private fun NothingWidget2x2LiveMirror(
 
   var dragAccumulator by remember { mutableFloatStateOf(0f) }
   var isDragging by remember { mutableStateOf(false) }
+  // -1 = swiped left / stepped up (slides out left, enters from right)
+  // +1 = swiped right / stepped down (slides out right, enters from left)
+  var slideDirection by remember { mutableIntStateOf(-1) }
 
-  val animatedOffset by
+  val animatedCupTranslation by
     animateFloatAsState(
-      targetValue = if (isDragging) dragAccumulator.coerceIn(-46f, 46f) else 0f,
-      animationSpec = spring(dampingRatio = 0.65f, stiffness = 480f),
-      label = "widget_swipe_offset",
+      targetValue = if (isDragging) dragAccumulator.coerceIn(-44f, 44f) else 0f,
+      animationSpec = spring(dampingRatio = 0.72f, stiffness = 500f),
+      label = "widget_cup_drag_follow",
     )
 
   val animatedScale by
     animateFloatAsState(
-      targetValue = if (isDragging) 0.97f else 1f,
-      animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
+      targetValue = if (isDragging) 0.96f else 1f,
+      animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
       label = "widget_swipe_scale",
     )
+
+  val triggerIncrease = {
+    val atMax = currentDuration == CaffeineDuration.INFINITE
+    slideDirection = -1
+    NothingHaptics.performSwipeDetent(view, hitBoundary = atMax)
+    if (!atMax) currentIncrease()
+  }
+
+  val triggerDecrease = {
+    val atMin = currentDuration == CaffeineDuration.FIFTEEN_MIN
+    slideDirection = 1
+    NothingHaptics.performSwipeDetent(view, hitBoundary = atMin)
+    if (!atMin) currentDecrease()
+  }
 
   Box(
     modifier =
@@ -693,7 +733,6 @@ private fun NothingWidget2x2LiveMirror(
         .size(196.dp)
         .aspectRatio(1f)
         .scale(animatedScale)
-        .offset { IntOffset(animatedOffset.roundToInt(), 0) }
         .clip(RoundedCornerShape(26.dp))
         .background(NothingCharcoal)
         .border(
@@ -701,42 +740,7 @@ private fun NothingWidget2x2LiveMirror(
           color = if (state.isActive) NothingRed.copy(alpha = 0.55f) else NothingBorderDark,
           shape = RoundedCornerShape(26.dp),
         )
-        .pointerInput(Unit) {
-          val stepThresholdPx = 62f
-          detectHorizontalDragGestures(
-            onDragStart = {
-              dragAccumulator = 0f
-              isDragging = true
-            },
-            onHorizontalDrag = { _, dragAmount ->
-              dragAccumulator += dragAmount
-              if (dragAccumulator <= -stepThresholdPx) {
-                dragAccumulator += stepThresholdPx
-                val atMax = currentDuration == CaffeineDuration.INFINITE
-                NothingHaptics.performSwipeDetent(view, hitBoundary = atMax)
-                if (!atMax) currentIncrease()
-              } else if (dragAccumulator >= stepThresholdPx) {
-                dragAccumulator -= stepThresholdPx
-                val atMin = currentDuration == CaffeineDuration.FIFTEEN_MIN
-                NothingHaptics.performSwipeDetent(view, hitBoundary = atMin)
-                if (!atMin) currentDecrease()
-              }
-            },
-            onDragEnd = {
-              dragAccumulator = 0f
-              isDragging = false
-            },
-            onDragCancel = {
-              dragAccumulator = 0f
-              isDragging = false
-            },
-          )
-        }
-        .clickable {
-          NothingHaptics.performHeatingToggle(view, turningOn = !state.isActive)
-          onToggle()
-        }
-        .padding(14.dp)
+        .padding(horizontal = 10.dp, vertical = 10.dp)
         .testTag("widget_preview_2x2"),
   ) {
     Column(
@@ -744,27 +748,196 @@ private fun NothingWidget2x2LiveMirror(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.SpaceBetween,
     ) {
-      CoffeeCupFillIcon(
-        isActive = state.isActive,
-        isInfiniteMode = shownDuration == CaffeineDuration.INFINITE,
-        progressFraction = state.progressFraction,
-        timerText = timerInsideCup,
-        modifier = Modifier.weight(1f).fillMaxWidth().padding(4.dp),
-      )
+      // Nothing Music Player style horizontally-sliding cup carousel with unified tap+swipe
+      Box(
+        modifier =
+          Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .pointerInput(stepThresholdPx, minFlickPx) {
+              val touchSlop = viewConfiguration.touchSlop
+              awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                var dragX = 0f
+                var dragY = 0f
+                var stepAccum = 0f
+                var isHorizontal = false
+                var movedBeyondSlop = false
+                var stepped = false
 
-      // Minimal 5-Dot Nothing Preset Indicator (15m, 30m, 45m, 1h, ∞)
+                while (true) {
+                  val event = awaitPointerEvent()
+                  val change = event.changes.firstOrNull { it.id == down.id }
+                  if (change == null) {
+                    isDragging = false
+                    dragAccumulator = 0f
+                    break
+                  }
+
+                  if (!change.pressed) {
+                    if (isHorizontal) {
+                      change.consume()
+                      if (!stepped && abs(dragX) >= minFlickPx) {
+                        if (dragX < 0f) triggerIncrease() else triggerDecrease()
+                      }
+                    } else if (!movedBeyondSlop && !change.isConsumed) {
+                      change.consume()
+                      NothingHaptics.performHeatingToggle(view, turningOn = !currentActive)
+                      currentToggle()
+                    }
+                    isDragging = false
+                    dragAccumulator = 0f
+                    break
+                  }
+
+                  val delta = change.positionChange()
+                  dragX += delta.x
+                  dragY += delta.y
+
+                  if (!movedBeyondSlop && hypot(dragX, dragY) > touchSlop * 0.65f) {
+                    movedBeyondSlop = true
+                    if (abs(dragX) >= abs(dragY)) {
+                      isHorizontal = true
+                      isDragging = true
+                    } else {
+                      isDragging = false
+                      dragAccumulator = 0f
+                      break
+                    }
+                  }
+
+                  if (isHorizontal) {
+                    change.consume()
+                    stepAccum += delta.x
+                    dragAccumulator = stepAccum
+                    while (stepAccum <= -stepThresholdPx) {
+                      stepAccum += stepThresholdPx
+                      stepped = true
+                      triggerIncrease()
+                    }
+                    while (stepAccum >= stepThresholdPx) {
+                      stepAccum -= stepThresholdPx
+                      stepped = true
+                      triggerDecrease()
+                    }
+                  }
+                }
+              }
+            }
+            .graphicsLayer {
+              translationX = animatedCupTranslation * 0.55f
+              alpha = (1f - (abs(animatedCupTranslation) / 140f)).coerceIn(0.75f, 1f)
+            },
+        contentAlignment = Alignment.Center,
+      ) {
+        AnimatedContent(
+          targetState = shownDuration,
+          transitionSpec = {
+            val dir = slideDirection
+            if (dir <= 0) {
+              (slideInHorizontally(
+                animationSpec = spring(dampingRatio = 0.80f, stiffness = 420f),
+                initialOffsetX = { fullWidth -> (fullWidth * 0.55f).toInt() },
+              ) +
+                fadeIn(animationSpec = tween(220)) +
+                scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
+                (slideOutHorizontally(
+                  animationSpec = tween(200),
+                  targetOffsetX = { fullWidth -> -(fullWidth * 0.55f).toInt() },
+                ) +
+                  fadeOut(animationSpec = tween(180)) +
+                  scaleOut(targetScale = 0.88f, animationSpec = tween(180)))
+            } else {
+              (slideInHorizontally(
+                animationSpec = spring(dampingRatio = 0.80f, stiffness = 420f),
+                initialOffsetX = { fullWidth -> -(fullWidth * 0.55f).toInt() },
+              ) +
+                fadeIn(animationSpec = tween(220)) +
+                scaleIn(initialScale = 0.88f, animationSpec = tween(220))) togetherWith
+                (slideOutHorizontally(
+                  animationSpec = tween(200),
+                  targetOffsetX = { fullWidth -> (fullWidth * 0.55f).toInt() },
+                ) +
+                  fadeOut(animationSpec = tween(180)) +
+                  scaleOut(targetScale = 0.88f, animationSpec = tween(180)))
+            }
+          },
+          label = "nothing_music_cup_slide",
+        ) { targetDuration ->
+          val slotTimer =
+            when {
+              !state.isActive -> targetDuration.shortLabel
+              targetDuration == CaffeineDuration.INFINITE -> "∞"
+              targetDuration == shownDuration -> formatRemainingTime(state.remainingMs)
+              else -> targetDuration.shortLabel
+            }
+          CoffeeCupFillIcon(
+            isActive = state.isActive,
+            isInfiniteMode = targetDuration == CaffeineDuration.INFINITE,
+            progressFraction = if (targetDuration == shownDuration) state.progressFraction else 1f,
+            timerText = slotTimer,
+            modifier = Modifier.fillMaxSize().padding(4.dp),
+          )
+        }
+      }
+
+      // Minimal Nothing Music Player bottom bar: ‹  • • • • •  ›
       Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().height(34.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        CaffeineDuration.entries.forEach { preset ->
-          val activeDot = preset == shownDuration
-          Box(
-            modifier =
-              Modifier
-                .size(if (activeDot) 6.dp else 5.dp)
-                .clip(CircleShape)
-                .background(if (activeDot) NothingRed else Color(0xFF34343A))
+        Box(
+          modifier =
+            Modifier
+              .size(34.dp)
+              .clip(CircleShape)
+              .clickable { triggerDecrease() }
+              .testTag("widget_preview_prev"),
+          contentAlignment = Alignment.Center,
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+            contentDescription = "Decrease duration",
+            tint =
+              if (shownDuration == CaffeineDuration.FIFTEEN_MIN) Color(0xFF45454D)
+              else Color(0xFF9E9EA7),
+            modifier = Modifier.size(16.dp),
+          )
+        }
+
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          CaffeineDuration.entries.forEach { preset ->
+            val activeDot = preset == shownDuration
+            val dotSize by animateDpAsState(if (activeDot) 6.dp else 5.dp, label = "dot_size")
+            val dotColor by
+              animateColorAsState(
+                if (activeDot) NothingRed else Color(0xFF34343A),
+                label = "dot_color",
+              )
+            Box(modifier = Modifier.size(dotSize).clip(CircleShape).background(dotColor))
+          }
+        }
+
+        Box(
+          modifier =
+            Modifier
+              .size(34.dp)
+              .clip(CircleShape)
+              .clickable { triggerIncrease() }
+              .testTag("widget_preview_next"),
+          contentAlignment = Alignment.Center,
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = "Increase duration",
+            tint =
+              if (shownDuration == CaffeineDuration.INFINITE) Color(0xFF45454D)
+              else Color(0xFF9E9EA7),
+            modifier = Modifier.size(16.dp),
           )
         }
       }

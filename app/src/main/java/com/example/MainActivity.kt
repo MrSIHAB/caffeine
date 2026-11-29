@@ -48,6 +48,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.CaffeineViewModel
 import com.example.ui.screens.CaffeineHomeScreen
@@ -82,9 +85,19 @@ class MainActivity : ComponentActivity() {
         }
       }
 
-      DisposableEffect(Unit) {
+      val lifecycleOwner = LocalLifecycleOwner.current
+      DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+          when (event) {
+            Lifecycle.Event.ON_START -> viewModel.setForegroundPolling(true)
+            Lifecycle.Event.ON_STOP -> viewModel.setForegroundPolling(false)
+            else -> Unit
+          }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
-          // Service wake lock manages background state independently
+          lifecycleOwner.lifecycle.removeObserver(observer)
+          viewModel.setForegroundPolling(false)
         }
       }
 

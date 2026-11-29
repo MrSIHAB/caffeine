@@ -19,6 +19,7 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
     appWidgetManager: AppWidgetManager,
     appWidgetIds: IntArray,
   ) {
+    lastRenderSignature = null
     val state = CaffeineRepository.getInstance(context).state.value
     for (appWidgetId in appWidgetIds) {
       updateWidget(context, appWidgetManager, appWidgetId, state)
@@ -27,16 +28,45 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
 
   override fun onEnabled(context: Context) {
     super.onEnabled(context)
+    lastRenderSignature = null
     updateAllWidgets(context)
   }
 
   companion object {
-    fun updateAllWidgets(context: Context) {
+    @Volatile private var lastRenderSignature: String? = null
+
+    fun updateAllWidgets(context: Context, force: Boolean = false) {
       val manager = AppWidgetManager.getInstance(context)
       val component = ComponentName(context, CaffeineWidgetProvider::class.java)
       val ids = manager.getAppWidgetIds(component)
-      if (ids.isEmpty()) return
+      if (ids.isEmpty()) {
+        lastRenderSignature = null
+        return
+      }
+
       val state = CaffeineRepository.getInstance(context).state.value
+      val shownDuration =
+        if (state.isActive) (state.activeDuration ?: state.selectedDuration)
+        else state.selectedDuration
+      val isInfiniteMode = shownDuration == CaffeineDuration.INFINITE
+      val timerInsideCup =
+        when {
+          !state.isActive -> shownDuration.shortLabel
+          isInfiniteMode -> "∞"
+          else -> formatRemainingTime(state.remainingMs)
+        }
+      val filledRows =
+        WidgetCoffeeCupRenderer.computeFilledRows(
+          isActive = state.isActive,
+          isInfiniteMode = isInfiniteMode,
+          progressFraction = state.progressFraction,
+        )
+      val signature = "${state.isActive}|${shownDuration.id}|$filledRows|$timerInsideCup|${ids.size}"
+      if (!force && signature == lastRenderSignature) {
+        return
+      }
+      lastRenderSignature = signature
+
       for (id in ids) {
         updateWidget(context, manager, id, state)
       }
@@ -61,7 +91,6 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           else -> formatRemainingTime(state.remainingMs)
         }
 
-      // Ultra-minimal Nothing Music Player style: Coffee Cup with draining red coffee + timer inside
       val cupBitmap =
         WidgetCoffeeCupRenderer.renderCoffeeCupBitmap(
           isActive = isActive,
@@ -71,7 +100,6 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
         )
       views.setImageViewBitmap(R.id.widget_coffee_toggle, cupBitmap)
 
-      // Single click anywhere on the widget toggles heating ON / OFF
       val togglePendingIntent =
         CaffeineService.buildServicePendingIntent(
           context = context,
@@ -83,9 +111,8 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
       views.setOnClickPendingIntent(R.id.widget_root, togglePendingIntent)
       views.setOnClickPendingIntent(R.id.widget_coffee_toggle, togglePendingIntent)
 
-      // Minimal 5-dot preset indicator at bottom (15m, 30m, 45m, 1h, ∞)
       val dotIds =
-        listOf(
+        intArrayOf(
           R.id.widget_dot_0,
           R.id.widget_dot_1,
           R.id.widget_dot_2,
@@ -93,10 +120,11 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           R.id.widget_dot_4,
         )
       val activeIdx = CaffeineDuration.entries.indexOf(shownDuration)
-      dotIds.forEachIndexed { idx, dotId ->
+      for (idx in dotIds.indices) {
         views.setImageViewResource(
-          dotId,
-          if (idx == activeIdx) R.drawable.widget_step_dot_active else R.drawable.widget_step_dot_inactive,
+          dotIds[idx],
+          if (idx == activeIdx) R.drawable.widget_step_dot_active
+          else R.drawable.widget_step_dot_inactive,
         )
       }
 

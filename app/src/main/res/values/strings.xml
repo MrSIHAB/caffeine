@@ -17,4 +17,6 @@
     <string name="widget_title">CAFFEINE</string>
     <string name="widget_standby">STANDBY</string>
     <string name="widget_toggle_cd">Toggle Caffeine</string>
+    <string name="widget_prev_cd">Decrease Caffeine duration</string>
+    <string name="widget_next_cd">Increase Caffeine duration</string>
 </resources>

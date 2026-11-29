@@ -12,6 +12,7 @@ import com.example.model.DeviceTelemetry
 import com.example.model.QuickTileMode
 import com.example.service.CaffeineService
 import com.example.widget.CaffeineWidgetProvider
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,13 +33,22 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
   private val _activeWidgetCount = MutableStateFlow(readWidgetCount())
   val activeWidgetCount: StateFlow<Int> = _activeWidgetCount.asStateFlow()
 
-  init {
-    viewModelScope.launch {
-      while (isActive) {
-        _telemetry.value = repository.readDeviceTelemetry(appContext)
-        _activeWidgetCount.value = readWidgetCount()
-        delay(4000L)
-      }
+  private var pollingJob: Job? = null
+
+  fun setForegroundPolling(active: Boolean) {
+    if (active) {
+      if (pollingJob?.isActive == true) return
+      pollingJob =
+        viewModelScope.launch {
+          while (isActive) {
+            _telemetry.value = repository.readDeviceTelemetry(appContext)
+            _activeWidgetCount.value = readWidgetCount()
+            delay(4000L)
+          }
+        }
+    } else {
+      pollingJob?.cancel()
+      pollingJob = null
     }
   }
 

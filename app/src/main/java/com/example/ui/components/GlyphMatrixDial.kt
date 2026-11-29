@@ -49,17 +49,32 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 
+private enum class DialCellType {
+  OUTER_RING,
+  STEAM,
+  CUP_OUTLINE,
+  COFFEE_INTERIOR,
+  BACKGROUND,
+}
+
+private data class DialCell(
+  val row: Int,
+  val gx: Float,
+  val gy: Float,
+  val angle: Float,
+  val normalizedAngle: Float,
+  val type: DialCellType,
+)
+
+private const val GRID_COUNT = 19
+private const val TOTAL_COFFEE_ROWS = 8f
+
 private fun isCupOutlineCell(row: Int, col: Int): Boolean {
-  // Cup side walls (rows 5..11)
   if (row in 5..11 && (col == 5 || col == 13)) return true
-  // Cup tapered lower wall (row 12)
   if (row == 12 && (col == 6 || col == 12)) return true
-  // Cup flat base (row 13)
   if (row == 13 && col in 7..11) return true
-  // Cup handle on right
   if ((row == 6 || row == 10) && col in 14..15) return true
   if (row in 7..9 && col == 15) return true
-  // Saucer underneath
   if (row == 15 && col in 4..14) return true
   return false
 }
@@ -68,6 +83,45 @@ private fun isCoffeeInteriorCell(row: Int, col: Int): Boolean {
   if (row in 5..11 && col in 6..12) return true
   if (row == 12 && col in 7..11) return true
   return false
+}
+
+private val DIAL_CELLS: List<DialCell> = buildList(GRID_COUNT * GRID_COUNT) {
+  val half = (GRID_COUNT - 1) / 2f
+  val twoPi = (2.0 * PI).toFloat()
+  val halfPi = (PI / 2.0).toFloat()
+
+  for (row in 0 until GRID_COUNT) {
+    for (col in 0 until GRID_COUNT) {
+      val gx = col - half
+      val gy = row - half
+      val dist = hypot(gx, gy)
+      if (dist > 9.15f) continue
+
+      var angle = atan2(gy, gx) + halfPi
+      if (angle < 0f) angle += twoPi
+      val normalizedAngle = angle / twoPi
+
+      val type =
+        when {
+          dist >= 7.75f -> DialCellType.OUTER_RING
+          (row == 2 && col == 9) || (row == 3 && (col == 7 || col == 11)) -> DialCellType.STEAM
+          isCupOutlineCell(row, col) -> DialCellType.CUP_OUTLINE
+          isCoffeeInteriorCell(row, col) -> DialCellType.COFFEE_INTERIOR
+          else -> DialCellType.BACKGROUND
+        }
+
+      add(
+        DialCell(
+          row = row,
+          gx = gx,
+          gy = gy,
+          angle = angle,
+          normalizedAngle = normalizedAngle,
+          type = type,
+        )
+      )
+    }
+  }
 }
 
 @Composable
@@ -102,36 +156,51 @@ fun GlyphMatrixDial(
       label = "glyph_progress",
     )
 
-  val infiniteTransition = rememberInfiniteTransition(label = "glyph_pulse")
-  val orbitPhase by
-    infiniteTransition.animateFloat(
-      initialValue = 0f,
-      targetValue = (2f * PI).toFloat(),
-      animationSpec =
-        infiniteRepeatable(
-          animation = tween(durationMillis = 3600, easing = LinearEasing),
-          repeatMode = RepeatMode.Restart,
-        ),
-      label = "orbit_phase",
-    )
+  // Only run infinite animations when active so Standby consumes zero idle GPU/CPU frames
+  val orbitPhase: Float
+  val steamPhase: Float
+  if (isActive) {
+    val infiniteTransition = rememberInfiniteTransition(label = "glyph_pulse")
+    orbitPhase =
+      if (isInfiniteMode) {
+        infiniteTransition.animateFloat(
+          initialValue = 0f,
+          targetValue = (2f * PI).toFloat(),
+          animationSpec =
+            infiniteRepeatable(
+              animation = tween(durationMillis = 3600, easing = LinearEasing),
+              repeatMode = RepeatMode.Restart,
+            ),
+          label = "orbit_phase",
+        ).value
+      } else {
+        0f
+      }
 
-  val steamPhase by
-    infiniteTransition.animateFloat(
-      initialValue = 0f,
-      targetValue = 1f,
-      animationSpec =
-        infiniteRepeatable(
-          animation = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
-          repeatMode = RepeatMode.Reverse,
-        ),
-      label = "steam_phase",
-    )
+    steamPhase =
+      infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec =
+          infiniteRepeatable(
+            animation = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+          ),
+        label = "steam_phase",
+      ).value
+  } else {
+    orbitPhase = 0f
+    steamPhase = 0f
+  }
 
   val onSurface = MaterialTheme.colorScheme.onSurface
   val outlineColor = MaterialTheme.colorScheme.outline
   val surfaceColor = MaterialTheme.colorScheme.surface
   val activeLedColor = onSurface
   val dimLedColor = outlineColor.copy(alpha = 0.42f)
+  val idleBgDotColor = dimLedColor.copy(alpha = 0.16f)
+  val idleSubtleDotColor = dimLedColor.copy(alpha = 0.22f)
+  val idleCupOutlineColor = onSurface.copy(alpha = 0.52f)
 
   val statusCd =
     if (isActive) {
@@ -191,117 +260,90 @@ fun GlyphMatrixDial(
   ) {
     Canvas(modifier = Modifier.fillMaxSize()) {
       val radius = size.minDimension / 2f
-      val center = Offset(size.width / 2f, size.height / 2f)
+      val centerX = size.width / 2f
+      val centerY = size.height / 2f
 
-      // Matte Phone (3) Glyph Matrix backing disc
-      drawCircle(color = surfaceColor, radius = radius, center = center)
+      drawCircle(color = surfaceColor, radius = radius, center = Offset(centerX, centerY))
 
-      val gridCount = 19
-      val half = (gridCount - 1) / 2f
-      val cellStep = (size.minDimension * 0.86f) / (gridCount - 1)
+      val cellStep = (size.minDimension * 0.86f) / (GRID_COUNT - 1)
       val dotBaseRadius = cellStep * 0.30f
 
-      // 8 interior coffee rows: row 12 (bottom, idx 0) up to row 5 (top, idx 7)
-      val totalCoffeeRows = 8f
+      for (i in DIAL_CELLS.indices) {
+        val cell = DIAL_CELLS[i]
+        val px = centerX + cell.gx * cellStep
+        val py = centerY + cell.gy * cellStep
 
-      for (row in 0 until gridCount) {
-        for (col in 0 until gridCount) {
-          val gx = col - half
-          val gy = row - half
-          val dist = hypot(gx, gy)
+        val ledColor: Color
+        val ledScale: Float
 
-          // Keep dots strictly inside circular Glyph Matrix hardware bezel
-          if (dist > 9.15f) continue
-
-          val px = center.x + gx * cellStep
-          val py = center.y + gy * cellStep
-
-          var angle = atan2(gy, gx) + (PI / 2.0).toFloat()
-          if (angle < 0f) angle += (2.0 * PI).toFloat()
-          val normalizedAngle = angle / (2.0 * PI).toFloat()
-
-          val isOuterRing = dist in 7.75f..9.15f
-          val isCupOutline = isCupOutlineCell(row, col)
-          val isCoffeeInterior = isCoffeeInteriorCell(row, col)
-
-          // Subtle steam dots above the cup (rows 2..3)
-          val isSteamDot =
-            (row == 2 && col == 9) ||
-              (row == 3 && (col == 7 || col == 11))
-
-          val ledColor: Color
-          val ledScale: Float
-
-          when {
-            isOuterRing -> {
-              if (!isActive) {
-                ledColor = dimLedColor
-                ledScale = 0.85f
-              } else if (isInfiniteMode) {
-                val wave = (cos(angle - orbitPhase) + 1f) * 0.5f
-                ledColor = activeLedColor.copy(alpha = 0.25f + 0.72f * wave)
-                ledScale = 0.82f + 0.28f * wave
-              } else {
-                val lit = normalizedAngle <= activeFraction
-                ledColor = if (lit) activeLedColor else dimLedColor
-                ledScale = if (lit) 1.06f else 0.78f
-              }
-            }
-
-            isSteamDot -> {
-              if (isActive) {
-                val pulse = if (row % 2 == 0) steamPhase else (1f - steamPhase)
-                ledColor = NothingRed.copy(alpha = 0.45f + 0.55f * pulse)
-                ledScale = 0.85f + 0.25f * pulse
-              } else {
-                ledColor = dimLedColor.copy(alpha = 0.22f)
-                ledScale = 0.65f
-              }
-            }
-
-            isCupOutline -> {
-              ledColor =
-                if (isActive) activeLedColor else onSurface.copy(alpha = 0.52f)
-              ledScale = if (isActive) 1.05f else 0.92f
-            }
-
-            isCoffeeInterior -> {
-              if (isActive) {
-                val rowFromBottom = 12 - row // 0 at bottom (row 12), 7 at top (row 5)
-                val rowStart = rowFromBottom / totalCoffeeRows
-                val rowEnd = (rowFromBottom + 1) / totalCoffeeRows
-                val fillStrength =
-                  if (isInfiniteMode) {
-                    if (row == 5) 0.75f + 0.25f * steamPhase else 1f
-                  } else {
-                    ((activeFraction - rowStart) / (rowEnd - rowStart)).coerceIn(0f, 1f)
-                  }
-
-                if (fillStrength > 0.04f) {
-                  ledColor = NothingRed.copy(alpha = 0.35f + 0.65f * fillStrength)
-                  ledScale = 0.82f + 0.28f * fillStrength
-                } else {
-                  ledColor = dimLedColor.copy(alpha = 0.22f)
-                  ledScale = 0.65f
-                }
-              } else {
-                ledColor = dimLedColor.copy(alpha = 0.22f)
-                ledScale = 0.65f
-              }
-            }
-
-            else -> {
-              ledColor = dimLedColor.copy(alpha = 0.16f)
-              ledScale = 0.60f
+        when (cell.type) {
+          DialCellType.OUTER_RING -> {
+            if (!isActive) {
+              ledColor = dimLedColor
+              ledScale = 0.85f
+            } else if (isInfiniteMode) {
+              val wave = (cos(cell.angle - orbitPhase) + 1f) * 0.5f
+              ledColor = activeLedColor.copy(alpha = 0.25f + 0.72f * wave)
+              ledScale = 0.82f + 0.28f * wave
+            } else {
+              val lit = cell.normalizedAngle <= activeFraction
+              ledColor = if (lit) activeLedColor else dimLedColor
+              ledScale = if (lit) 1.06f else 0.78f
             }
           }
 
-          drawCircle(
-            color = ledColor,
-            radius = dotBaseRadius * ledScale,
-            center = Offset(px, py),
-          )
+          DialCellType.STEAM -> {
+            if (isActive) {
+              val pulse = if (cell.row % 2 == 0) steamPhase else (1f - steamPhase)
+              ledColor = NothingRed.copy(alpha = 0.45f + 0.55f * pulse)
+              ledScale = 0.85f + 0.25f * pulse
+            } else {
+              ledColor = idleSubtleDotColor
+              ledScale = 0.65f
+            }
+          }
+
+          DialCellType.CUP_OUTLINE -> {
+            ledColor = if (isActive) activeLedColor else idleCupOutlineColor
+            ledScale = if (isActive) 1.05f else 0.92f
+          }
+
+          DialCellType.COFFEE_INTERIOR -> {
+            if (isActive) {
+              val rowFromBottom = 12 - cell.row
+              val rowStart = rowFromBottom / TOTAL_COFFEE_ROWS
+              val rowEnd = (rowFromBottom + 1) / TOTAL_COFFEE_ROWS
+              val fillStrength =
+                if (isInfiniteMode) {
+                  if (cell.row == 5) 0.75f + 0.25f * steamPhase else 1f
+                } else {
+                  ((activeFraction - rowStart) / (rowEnd - rowStart)).coerceIn(0f, 1f)
+                }
+
+              if (fillStrength > 0.04f) {
+                ledColor = NothingRed.copy(alpha = 0.35f + 0.65f * fillStrength)
+                ledScale = 0.82f + 0.28f * fillStrength
+              } else {
+                ledColor = idleSubtleDotColor
+                ledScale = 0.65f
+              }
+            } else {
+              ledColor = idleSubtleDotColor
+              ledScale = 0.65f
+            }
+          }
+
+          DialCellType.BACKGROUND -> {
+            ledColor = idleBgDotColor
+            ledScale = 0.60f
+          }
         }
+
+        drawCircle(
+          color = ledColor,
+          radius = dotBaseRadius * ledScale,
+          center = Offset(px, py),
+        )
       }
     }
   }

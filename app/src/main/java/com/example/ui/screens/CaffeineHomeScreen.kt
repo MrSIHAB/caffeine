@@ -50,6 +50,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -414,41 +415,46 @@ private fun ReadoutAndActions(
     else MaterialTheme.colorScheme.onSurfaceVariant
 
   val colonId = "double_dot_colon"
-  val annotatedReadout = buildAnnotatedString {
-    displayReadout.forEach { ch ->
-      if (ch == ':') {
-        appendInlineContent(colonId, ":")
-      } else {
-        append(ch)
-      }
-    }
-  }
-  val inlineContent =
-    mapOf(
-      colonId to
-        InlineTextContent(
-          Placeholder(
-            width = 18.sp,
-            height = 44.sp,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
-          )
-        ) {
-          Canvas(modifier = Modifier.fillMaxSize()) {
-            val dotRadius = (size.minDimension * 0.20f).coerceAtLeast(3f)
-            val cx = size.width / 2f
-            drawCircle(
-              color = readoutColor,
-              radius = dotRadius,
-              center = Offset(cx, size.height * 0.34f),
-            )
-            drawCircle(
-              color = readoutColor,
-              radius = dotRadius,
-              center = Offset(cx, size.height * 0.68f),
-            )
+  val annotatedReadout =
+    remember(displayReadout) {
+      buildAnnotatedString {
+        displayReadout.forEach { ch ->
+          if (ch == ':') {
+            appendInlineContent(colonId, ":")
+          } else {
+            append(ch)
           }
         }
-    )
+      }
+    }
+  val inlineContent =
+    remember(readoutColor) {
+      mapOf(
+        colonId to
+          InlineTextContent(
+            Placeholder(
+              width = 18.sp,
+              height = 44.sp,
+              placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+            )
+          ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+              val dotRadius = (size.minDimension * 0.20f).coerceAtLeast(3f)
+              val cx = size.width / 2f
+              drawCircle(
+                color = readoutColor,
+                radius = dotRadius,
+                center = Offset(cx, size.height * 0.34f),
+              )
+              drawCircle(
+                color = readoutColor,
+                radius = dotRadius,
+                center = Offset(cx, size.height * 0.68f),
+              )
+            }
+          }
+      )
+    }
 
   Text(
     text = annotatedReadout,

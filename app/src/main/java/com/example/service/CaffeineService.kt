@@ -49,6 +49,35 @@ class CaffeineService : Service() {
   private val notificationManager by lazy {
     getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
   }
+  private val powerManager by lazy {
+    getSystemService(Context.POWER_SERVICE) as PowerManager
+  }
+  private val contentPendingIntent by lazy {
+    val openAppIntent =
+      Intent(this, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+      }
+    PendingIntent.getActivity(
+      this,
+      100,
+      openAppIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+  }
+  private val stopPendingIntent by lazy {
+    buildInServiceActionPendingIntent(
+      context = this,
+      requestCode = 101,
+      action = ACTION_STOP,
+    )
+  }
+  private val extendPendingIntent by lazy {
+    buildInServiceActionPendingIntent(
+      context = this,
+      requestCode = 102,
+      action = ACTION_EXTEND,
+    )
+  }
 
   private val screenOffReceiver =
     object : BroadcastReceiver() {
@@ -173,8 +202,12 @@ class CaffeineService : Service() {
     tickerJob?.cancel()
     tickerJob =
       serviceScope.launch {
+        var batteryCheckCounter = 0
         while (isActive) {
-          delay(1000L)
+          val preTickState = repository.state.value
+          val isInfinite = preTickState.activeDuration == CaffeineDuration.INFINITE
+          delay(if (isInfinite) 10_000L else 1_000L)
+
           val stillRunning = repository.tick()
           if (!stillRunning) {
             stopCaffeineSession()
@@ -183,7 +216,8 @@ class CaffeineService : Service() {
 
           val current = repository.state.value
           val guardPercent = current.lowBatteryGuardPercent
-          if (guardPercent > 0) {
+          batteryCheckCounter = (batteryCheckCounter + 1) % 10
+          if (guardPercent > 0 && (isInfinite || batteryCheckCounter == 0)) {
             val telemetry = repository.readDeviceTelemetry(this@CaffeineService)
             if (!telemetry.isCharging && telemetry.batteryPercent <= guardPercent) {
               stopCaffeineSession()
@@ -191,8 +225,10 @@ class CaffeineService : Service() {
             }
           }
 
-          notificationManager.notify(NOTIFICATION_ID, buildNotification(current))
-          CaffeineWidgetProvider.updateAllWidgets(this@CaffeineService)
+          if (!isInfinite && powerManager.isInteractive) {
+            notificationManager.notify(NOTIFICATION_ID, buildNotification(current))
+            CaffeineWidgetProvider.updateAllWidgets(this@CaffeineService)
+          }
         }
       }
   }
@@ -213,7 +249,6 @@ class CaffeineService : Service() {
   @Suppress("DEPRECATION")
   private fun acquireScreenWakeLock() {
     if (wakeLock?.isHeld == true) return
-    val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
     wakeLock =
       powerManager
         .newWakeLock(
@@ -285,25 +320,6 @@ class CaffeineService : Service() {
   }
 
   private fun buildNotification(state: CaffeineState): Notification {
-    val openAppIntent =
-      Intent(this, MainActivity::class.java).apply {
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-      }
-    val contentPendingIntent =
-      PendingIntent.getActivity(
-        this,
-        100,
-        openAppIntent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-      )
-
-    val stopPendingIntent =
-      buildInServiceActionPendingIntent(
-        context = this,
-        requestCode = 101,
-        action = ACTION_STOP,
-      )
-
     val activeDuration = state.activeDuration ?: state.selectedDuration
     val contentText =
       if (activeDuration == CaffeineDuration.INFINITE) {
@@ -326,12 +342,6 @@ class CaffeineService : Service() {
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 
     if (activeDuration != CaffeineDuration.INFINITE) {
-      val extendPendingIntent =
-        buildInServiceActionPendingIntent(
-          context = this,
-          requestCode = 102,
-          action = ACTION_EXTEND,
-        )
       builder.addAction(0, getString(R.string.notification_action_extend), extendPendingIntent)
     }
 

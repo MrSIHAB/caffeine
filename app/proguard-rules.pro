@@ -12,10 +12,9 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+-keepattributes *Annotation*
+-keep public class com.example.MainActivity
+-keep public class com.example.service.CaffeineService
+-keep public class com.example.tile.CaffeineTileService
+-keep public class com.example.tile.TilePreferencesActivity
+-keep public class com.example.widget.CaffeineWidgetProvider
