@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caffeine — Keep Screen Awake for Nothing OS &amp; Android</title>
+  <meta name="description" content="Minimalist Nothing-inspired keep-screen-awake utility with 15m, 30m, 45m, 1h, and Infinite presets, 2×2 home widget, and Quick Settings tile. 100% offline and ad-free." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230D0D0D'/%3E%3Ccircle cx='51' cy='26' r='2.6' fill='%23F5F5F7'/%3E%3Ccircle cx='42' cy='31.5' r='2.1' fill='%23F5F5F7'/%3E%3Ccircle cx='60' cy='31.5' r='2.1' fill='%23F5F5F7'/%3E%3Cpath d='M36.5 48.5h29v2.5c0 8-6.5 13.8-14.5 13.8S36.5 59 36.5 51z' fill='%23D71921'/%3E%3Cpath fill-rule='evenodd' d='M30 39h42v12c0 11.6-9.4 20-21 20s-21-8.4-21-20zm4.5 4.5h33V51c0 9.1-7.4 15.5-16.5 15.5S34.5 60.1 34.5 51z' fill='%23F5F5F7'/%3E%3Cpath fill-rule='evenodd' d='M71 43h4.5C79.6 43 83 46.4 83 50.5S79.6 58 75.5 58H71zm0 3.5h4.5c2.2 0 4 1.8 4 4s-1.8 4-4 4H71z' fill='%23F5F5F7'/%3E%3Crect x='35' y='74' width='32' height='4' rx='2' fill='%23F5F5F7'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="index.html" class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="brand-name">CAFFEINE</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-pill" href="#features">FEATURES</a>
+        <a class="nav-pill" href="privacy.html">PRIVACY</a>
+        <a class="nav-pill accent" href="https://bit.ly/m/shoaibhossain" target="_blank" rel="noopener noreferrer">SUPPORT</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            OFFLINE · AD-FREE · NOTHING OS INSPIRED
+          </div>
+          <h1 class="hero-title">KEEP YOUR SCREEN AWAKE.</h1>
+          <p class="hero-sub">
+            A minimalist Android keep-screen-awake utility crafted in monochrome and Nothing Red.
+            Lock your display awake for 15m, 30m, 45m, 1h, or Infinite without touching your system Display Timeout settings.
+          </p>
+          <div class="cta-row">
+            <a class="btn primary" href="https://github.com/mrshiab/caffeine/releases" target="_blank" rel="noopener noreferrer">
+              DOWNLOAD APK
+            </a>
+            <a class="btn" href="https://github.com/mrshiab/caffeine" target="_blank" rel="noopener noreferrer">
+              GITHUB REPOSITORY
+            </a>
+            <a class="btn" href="privacy.html">
+              PRIVACY POLICY
+            </a>
+          </div>
+          <div class="meta-strip">
+            <span>PACKAGE: com.mrsihab.caffeine</span>
+            <span>MIN SDK: ANDROID 7.0+</span>
+            <span>INTERNET PERMISSION: NONE</span>
+          </div>
+        </div>
+
+        <div class="preview-card" aria-label="Interactive Caffeine Cup Demo">
+          <div class="preview-top">
+            <span>LIVE PREVIEW</span>
+            <span id="demo-state-badge">AWAKE</span>
+          </div>
+
+          <div id="demo-dial" class="dial-shell active" role="button" tabindex="0" aria-label="Toggle Caffeine preview">
+            <div id="cup-grid" class="cup-grid" aria-hidden="true"></div>
+          </div>
+
+          <div class="readout-box">
+            <div id="demo-readout" class="readout-time">15<span class="colon-dots"><span></span><span></span></span>00</div>
+            <div id="demo-sub" class="readout-sub">TAP CUP TO TOGGLE · PICK PRESET</div>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Duration Presets">
+            <button type="button" class="preset-btn selected" data-idx="0">15m</button>
+            <button type="button" class="preset-btn" data-idx="1">30m</button>
+            <button type="button" class="preset-btn" data-idx="2">45m</button>
+            <button type="button" class="preset-btn" data-idx="3">1h</button>
+            <button type="button" class="preset-btn" data-idx="4">∞</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">BUILT FOR FOCUS</h2>
+          <span class="section-tag">CORE CAPABILITIES</span>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <div class="card-kicker">01 · GLYPH MATRIX DIAL</div>
+            <h3>Dot-Matrix Coffee Gauge</h3>
+            <p>
+              Tap the circular Glyph cup to start or stop heating, or swipe left and right with tactile haptic detents to step across 15m, 30m, 45m, 1h, and ∞.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">02 · 2×2 HOME WIDGET</div>
+            <h3>Nothing Music Player Style</h3>
+            <p>
+              An ultra-minimal 2×2 home screen widget featuring a draining red coffee cup with the live countdown centered inside and quick preset controls.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">03 · QUICK SETTINGS TILE</div>
+            <h3>Single-Tap &amp; Long-Press</h3>
+            <p>
+              Single-tap the Quick Settings tile to toggle Caffeine ON or OFF instantly, and long-press to open a Nothing-styled duration picker dialog anywhere.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">04 · HARDWARE SAFEGUARDS</div>
+            <h3>Power &amp; Battery Guards</h3>
+            <p>
+              Automatically releases the wake lock when you press the power button or when unplugged battery drops below 10%, 15%, or 20%.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">05 · ADAPTIVE SYSTEM THEME</div>
+            <h3>OLED Dark &amp; Light Sync</h3>
+            <p>
+              Syncs seamlessly with your Android system theme and respects custom Nothing OS monochrome &amp; adaptive icon packs.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">06 · ZERO TRACKING</div>
+            <h3>100% Offline Utility</h3>
+            <p>
+              No internet permission, no ads, no analytics, and no accounts. All preferences remain strictly on your device.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container split-grid">
+        <div class="card">
+          <div class="card-kicker">DEVELOPER</div>
+          <h3>Shoaib Hossain (@MrSIHAB)</h3>
+          <p>
+            Software Engineer &amp; Open-Source Contributor building clean, fast tools across mobile, web, and backend.
+          </p>
+          <div class="pill-list">
+            <a class="nav-pill" href="https://github.com/MrSIHAB" target="_blank" rel="noopener noreferrer">GITHUB PROFILE</a>
+            <a class="nav-pill" href="https://github.com/mrshiab/caffeine" target="_blank" rel="noopener noreferrer">SOURCE REPO</a>
+            <a class="nav-pill" href="https://port.sihab.deno.net" target="_blank" rel="noopener noreferrer">PORTFOLIO</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">SUPPORT &amp; DONATE</div>
+          <h3>Buy Shoaib a coffee</h3>
+          <p>
+            Caffeine is free, open source, and ad-free. If it keeps your screen and workflow awake, consider supporting development.
+          </p>
+          <div class="pill-list">
+            <a class="nav-pill accent" href="https://bit.ly/m/shoaibhossain" target="_blank" rel="noopener noreferrer">PATREON · BUY ME A COFFEE</a>
+            <a class="nav-pill" href="privacy.html">PRIVACY POLICY</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>CAFFEINE FOR ANDROID · COM.MRSIHAB.CAFFEINE</span>
+      <div class="footer-links">
+        <a href="https://github.com/mrshiab/caffeine" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://port.sihab.deno.net" target="_blank" rel="noopener noreferrer">Website</a>
+        <a href="https://bit.ly/m/shoaibhossain" target="_blank" rel="noopener noreferrer">Support</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const presets = [
+        { label: "15:00", sub: "15 MINUTES · ACTIVE", fill: 1.0 },
+        { label: "30:00", sub: "30 MINUTES · ACTIVE", fill: 0.78 },
+        { label: "45:00", sub: "45 MINUTES · ACTIVE", fill: 0.56 },
+        { label: "1:00:00", sub: "1 HOUR · ACTIVE", fill: 0.34 },
+        { label: "∞", sub: "INFINITE KEEP-AWAKE ACTIVE", fill: 1.0 }
+      ];
+      let active = true;
+      let idx = 0;
+
+      const gridEl = document.getElementById("cup-grid");
+      const dialEl = document.getElementById("demo-dial");
+      const readoutEl = document.getElementById("demo-readout");
+      const subEl = document.getElementById("demo-sub");
+      const badgeEl = document.getElementById("demo-state-badge");
+      const buttons = document.querySelectorAll(".preset-btn");
+
+      const dots = [];
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 17; c++) {
+          const el = document.createElement("span");
+          el.className = "cup-dot";
+          gridEl.appendChild(el);
+          dots.push({ r, c, el });
+        }
+      }
+
+      function renderFormat(str) {
+        if (str === "∞") return "∞";
+        return str.split(":").join('<span class="colon-dots"><span></span><span></span></span>');
+      }
+
+      function render() {
+        const p = presets[idx];
+        dialEl.classList.toggle("active", active);
+        badgeEl.textContent = active ? "AWAKE" : "STANDBY";
+        readoutEl.innerHTML = renderFormat(p.label);
+        subEl.textContent = active ? p.sub : "STANDBY · TAP CUP TO START";
+        subEl.classList.toggle("idle", !active);
+
+        buttons.forEach((btn, i) => btn.classList.toggle("selected", i === idx));
+
+        for (const d of dots) {
+          const { r, c, el } = d;
+          const isSteam = (r === 0 && c === 6) || (r === 1 && (c === 4 || c === 8));
+          const isOutline =
+            (r >= 3 && r <= 9 && (c === 1 || c === 12)) ||
+            (r === 10 && (c === 2 || c === 11)) ||
+            (r === 11 && (c === 3 || c === 10)) ||
+            (r === 12 && c >= 4 && c <= 9) ||
+            ((r === 4 || r === 8) && (c === 13 || c === 14)) ||
+            (r >= 5 && r <= 7 && c === 15) ||
+            (r === 14 && c >= 1 && c <= 12);
+          const isCoffee =
+            (r >= 3 && r <= 9 && c >= 2 && c <= 11) ||
+            (r === 10 && c >= 3 && c <= 10) ||
+            (r === 11 && c >= 4 && c <= 9);
+
+          el.className = "cup-dot";
+          if (isSteam) {
+            el.classList.add(active ? "steam-on" : "steam-off");
+          } else if (isOutline) {
+            el.classList.add("outline");
+            if (!active) el.classList.add("idle");
+          } else if (isCoffee) {
+            const rowFromBottom = 11 - r;
+            const threshold = rowFromBottom / 9;
+            const filled = active && p.fill > threshold + 0.02;
+            el.classList.add(filled ? "coffee-on" : "coffee-off");
+          }
+        }
+      }
+
+      dialEl.addEventListener("click", () => {
+        active = !active;
+        render();
+      });
+      dialEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          active = !active;
+          render();
+        }
+      });
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          idx = Number(btn.dataset.idx);
+          active = true;
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -50,9 +50,10 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
@@ -518,6 +519,8 @@ fun WidgetSetupScreen(
 
       DeveloperCreditCard()
 
+      SupportDeveloperCard()
+
       Spacer(modifier = Modifier.height(16.dp))
     }
   }
@@ -602,9 +605,15 @@ private fun DeveloperCreditCard() {
       ) {
         DeveloperLinkPill(
           label = "GITHUB",
-          icon = Icons.Outlined.Code,
+          icon = Icons.Outlined.Person,
           onClick = { openSafely("https://github.com/MrSIHAB") },
           modifier = Modifier.weight(1f).testTag("dev_link_github"),
+        )
+        DeveloperLinkPill(
+          label = "REPO",
+          icon = Icons.Outlined.Code,
+          onClick = { openSafely("https://github.com/mrshiab/caffeine") },
+          modifier = Modifier.weight(1f).testTag("dev_link_repo"),
         )
         DeveloperLinkPill(
           label = "WEB",
@@ -612,11 +621,107 @@ private fun DeveloperCreditCard() {
           onClick = { openSafely("https://port.sihab.deno.net") },
           modifier = Modifier.weight(1f).testTag("dev_link_website"),
         )
-        DeveloperLinkPill(
-          label = "EMAIL",
-          icon = Icons.Outlined.Email,
-          onClick = { openSafely("mailto:hossainshiaib4@gmail.com") },
-          modifier = Modifier.weight(1f).testTag("dev_link_email"),
+      }
+    }
+  }
+}
+
+@Composable
+private fun SupportDeveloperCard() {
+  val uriHandler = LocalUriHandler.current
+  val view = LocalView.current
+
+  Surface(
+    shape = RoundedCornerShape(22.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    modifier = Modifier.fillMaxWidth().testTag("support_developer_card"),
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Box(
+            modifier =
+              Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(NothingRed)
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = "SUPPORT & DONATE",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+
+        Surface(
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          Text(
+            text = "PATREON · COFFEE",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+          )
+        }
+      }
+
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+          text = "Buy Shoaib a coffee",
+          style = MaterialTheme.typography.titleLarge,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text =
+            "Caffeine is free, offline, and ad-free. Support continued open-source development via Patreon or Buy Me a Coffee.",
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+
+      Button(
+        onClick = {
+          NothingHaptics.performHeatingToggle(view, turningOn = true)
+          try {
+            uriHandler.openUri("https://bit.ly/m/shoaibhossain")
+          } catch (_: Exception) {
+          }
+        },
+        shape = CircleShape,
+        colors =
+          ButtonDefaults.buttonColors(
+            containerColor = NothingRed,
+            contentColor = Color.White,
+          ),
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_donate_button"),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Coffee,
+          contentDescription = "Support developer",
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+          text = "SUPPORT & DONATE",
+          style = MaterialTheme.typography.labelLarge,
+          fontWeight = FontWeight.Bold,
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+          contentDescription = null,
+          modifier = Modifier.size(14.dp),
         )
       }
     }

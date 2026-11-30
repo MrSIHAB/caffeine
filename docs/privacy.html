@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Caffeine</title>
+  <meta name="description" content="Privacy Policy for Caffeine (com.mrsihab.caffeine): 100% offline Android keep-screen-awake utility with zero data collection." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%230D0D0D'/%3E%3Ccircle cx='51' cy='26' r='2.6' fill='%23F5F5F7'/%3E%3Ccircle cx='42' cy='31.5' r='2.1' fill='%23F5F5F7'/%3E%3Ccircle cx='60' cy='31.5' r='2.1' fill='%23F5F5F7'/%3E%3Cpath d='M36.5 48.5h29v2.5c0 8-6.5 13.8-14.5 13.8S36.5 59 36.5 51z' fill='%23D71921'/%3E%3Cpath fill-rule='evenodd' d='M30 39h42v12c0 11.6-9.4 20-21 20s-21-8.4-21-20zm4.5 4.5h33V51c0 9.1-7.4 15.5-16.5 15.5S34.5 60.1 34.5 51z' fill='%23F5F5F7'/%3E%3Cpath fill-rule='evenodd' d='M71 43h4.5C79.6 43 83 46.4 83 50.5S79.6 58 75.5 58H71zm0 3.5h4.5c2.2 0 4 1.8 4 4s-1.8 4-4 4H71z' fill='%23F5F5F7'/%3E%3Crect x='35' y='74' width='32' height='4' rx='2' fill='%23F5F5F7'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="index.html" class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="brand-name">CAFFEINE</span>
+      </a>
+      <nav class="nav-links" aria-label="Privacy Navigation">
+        <a class="nav-pill" href="index.html">HOME</a>
+        <a class="nav-pill" href="https://github.com/mrshiab/caffeine" target="_blank" rel="noopener noreferrer">GITHUB</a>
+        <a class="nav-pill accent" href="https://bit.ly/m/shoaibhossain" target="_blank" rel="noopener noreferrer">SUPPORT</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="policy-wrap">
+    <div class="container">
+      <article class="policy-card">
+        <h1>PRIVACY POLICY</h1>
+        <p class="policy-meta">
+          APP: CAFFEINE (COM.MRSIHAB.CAFFEINE) · DEVELOPER: SHOAIB HOSSAIN (@MRSIHAB) · EFFECTIVE: NOVEMBER 29, 2026
+        </p>
+
+        <div class="policy-highlight">
+          <strong>Summary:</strong> Caffeine is a 100% offline Android utility. It does not request internet access, does not collect, store, or transmit personal data, and contains zero advertisements, analytics, or third-party tracking SDKs.
+        </div>
+
+        <section class="policy-section">
+          <h2>1. Information We Do Not Collect</h2>
+          <p>
+            Caffeine operates entirely on your device without any backend servers or network connectivity. Specifically, the app does <strong>not</strong> collect or share:
+          </p>
+          <ul>
+            <li>Personal identifiers (name, email address, phone number, or account IDs).</li>
+            <li>Device identifiers, advertising IDs, IP addresses, or location data.</li>
+            <li>Usage analytics, crash telemetry, or behavioral tracking events.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section">
+          <h2>2. Local On-Device Storage</h2>
+          <p>
+            To remember your preferences across sessions, Caffeine stores only local app settings in Android <code>SharedPreferences</code> on your device:
+          </p>
+          <ul>
+            <li>Selected keep-awake preset (<code>15m</code>, <code>30m</code>, <code>45m</code>, <code>1h</code>, or <code>∞</code>) and active countdown timestamps.</li>
+            <li>Quick Settings tile tap mode and safeguard preferences (auto-stop on screen lock and low-battery threshold).</li>
+            <li>Local session counter shown in the in-app telemetry strip.</li>
+          </ul>
+          <p style="margin-top: 10px;">
+            This data never leaves your phone and is permanently removed when you clear the app's storage or uninstall Caffeine.
+          </p>
+        </section>
+
+        <section class="policy-section">
+          <h2>3. Android Permissions Used</h2>
+          <p>
+            Caffeine requests only the minimal Android permissions required to keep your display awake reliably:
+          </p>
+          <ul>
+            <li><code>WAKE_LOCK</code>: Holds a screen wake lock strictly while a Caffeine session is active.</li>
+            <li><code>FOREGROUND_SERVICE</code> &amp; <code>FOREGROUND_SERVICE_SPECIAL_USE</code>: Keeps the timed wake-lock service active when you switch apps.</li>
+            <li><code>POST_NOTIFICATIONS</code> (optional, Android 13+): Displays the live remaining countdown notification with quick <code>+5 MIN</code> and <code>STOP</code> buttons.</li>
+            <li><code>VIBRATE</code>: Fires subtle tactile haptic feedback when adjusting timers or toggling Caffeine.</li>
+          </ul>
+          <p style="margin-top: 10px;">
+            Caffeine also reads your device battery level/charging status and current system screen-off timeout locally in memory solely to display telemetry and trigger your configured Low-Battery Safeguard.
+          </p>
+        </section>
+
+        <section class="policy-section">
+          <h2>4. External Links</h2>
+          <p>
+            The <strong>Widget &amp; OS</strong> tab includes optional links to the developer's GitHub profile, source repository, portfolio website, and support page (Patreon / Buy Me a Coffee via <code>bit.ly/m/shoaibhossain</code>). These links only open in your browser when you tap them explicitly; any external site you visit is governed by its own privacy policy.
+          </p>
+        </section>
+
+        <section class="policy-section">
+          <h2>5. Children's Privacy</h2>
+          <p>
+            Because Caffeine collects no personal information from anyone, it does not knowingly collect data from children under 13 (or the applicable age in your region).
+          </p>
+        </section>
+
+        <section class="policy-section">
+          <h2>6. Changes &amp; Contact</h2>
+          <p>
+            Updates to this Privacy Policy will be published on this page with an updated effective date. For questions, bug reports, or source code inspection, please open an issue on the <a href="https://github.com/mrshiab/caffeine/issues" target="_blank" rel="noopener noreferrer" style="color: var(--red); text-decoration: underline;">Caffeine GitHub repository</a> or visit <a href="https://port.sihab.deno.net" target="_blank" rel="noopener noreferrer" style="color: var(--red); text-decoration: underline;">port.sihab.deno.net</a>.
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>CAFFEINE PRIVACY POLICY · COM.MRSIHAB.CAFFEINE</span>
+      <div class="footer-links">
+        <a href="index.html">Landing Page</a>
+        <a href="https://github.com/mrshiab/caffeine" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://bit.ly/m/shoaibhossain" target="_blank" rel="noopener noreferrer">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
