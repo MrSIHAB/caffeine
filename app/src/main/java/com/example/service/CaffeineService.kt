@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -92,6 +93,11 @@ class CaffeineService : Service() {
     super.onCreate()
     isServiceRunning = true
     createNotificationChannel()
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    CaffeineWidgetProvider.updateAllWidgets(this, force = true)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

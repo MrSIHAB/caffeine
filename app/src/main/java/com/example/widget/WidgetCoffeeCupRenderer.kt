@@ -15,12 +15,19 @@ object WidgetCoffeeCupRenderer {
   private const val ROWS = 15
   private const val TOTAL_COFFEE_ROWS = 9f
 
-  private val WHITE = Color.parseColor("#F5F5F7")
-  private val MUTED_OUTLINE = Color.parseColor("#7C7C85")
-  private val INACTIVE_TEXT = Color.parseColor("#B8B8C0")
   private val NOTHING_RED = Color.parseColor("#D71921")
-  private val DIM_DOT = Color.parseColor("#242429")
-  private val PILL_BACKING = Color.parseColor("#C40B0B0D")
+
+  private val DARK_OUTLINE_ACTIVE = Color.parseColor("#F5F5F7")
+  private val DARK_OUTLINE_MUTED = Color.parseColor("#7C7C85")
+  private val DARK_INACTIVE_TEXT = Color.parseColor("#B8B8C0")
+  private val DARK_DIM_DOT = Color.parseColor("#242429")
+  private val DARK_PILL_BACKING = Color.parseColor("#C40B0B0D")
+
+  private val LIGHT_OUTLINE_ACTIVE = Color.parseColor("#0E0E10")
+  private val LIGHT_OUTLINE_MUTED = Color.parseColor("#787882")
+  private val LIGHT_INACTIVE_TEXT = Color.parseColor("#5A5A64")
+  private val LIGHT_DIM_DOT = Color.parseColor("#E3E3E8")
+  private val LIGHT_PILL_BACKING = Color.parseColor("#EBFFFFFF")
 
   private enum class WidgetCellType {
     STEAM,
@@ -91,7 +98,7 @@ object WidgetCoffeeCupRenderer {
   private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
   private val backingPaint =
     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = PILL_BACKING
+      color = DARK_PILL_BACKING
       style = Paint.Style.FILL
     }
   private val textPaint =
@@ -126,7 +133,14 @@ object WidgetCoffeeCupRenderer {
     isInfiniteMode: Boolean,
     progressFraction: Float,
     timerText: String,
+    isDark: Boolean = true,
   ): Bitmap {
+    val outlineActive = if (isDark) DARK_OUTLINE_ACTIVE else LIGHT_OUTLINE_ACTIVE
+    val outlineMuted = if (isDark) DARK_OUTLINE_MUTED else LIGHT_OUTLINE_MUTED
+    val inactiveText = if (isDark) DARK_INACTIVE_TEXT else LIGHT_INACTIVE_TEXT
+    val dimDot = if (isDark) DARK_DIM_DOT else LIGHT_DIM_DOT
+    backingPaint.color = if (isDark) DARK_PILL_BACKING else LIGHT_PILL_BACKING
+
     val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
 
@@ -134,7 +148,7 @@ object WidgetCoffeeCupRenderer {
       val cell = cells[i]
       when (cell.type) {
         WidgetCellType.STEAM -> {
-          dotPaint.color = if (isActive) NOTHING_RED else DIM_DOT
+          dotPaint.color = if (isActive) NOTHING_RED else dimDot
           canvas.drawCircle(
             cell.cx,
             cell.cy,
@@ -144,7 +158,7 @@ object WidgetCoffeeCupRenderer {
         }
 
         WidgetCellType.OUTLINE -> {
-          dotPaint.color = if (isActive) WHITE else MUTED_OUTLINE
+          dotPaint.color = if (isActive) outlineActive else outlineMuted
           canvas.drawCircle(cell.cx, cell.cy, baseRadius * 0.96f, dotPaint)
         }
 
@@ -153,7 +167,7 @@ object WidgetCoffeeCupRenderer {
             val rowFromBottom = 11 - cell.row
             val threshold = rowFromBottom / TOTAL_COFFEE_ROWS
             val isFilled = isInfiniteMode || progressFraction > threshold + 0.02f
-            dotPaint.color = if (isFilled) NOTHING_RED else DIM_DOT
+            dotPaint.color = if (isFilled) NOTHING_RED else dimDot
             canvas.drawCircle(
               cell.cx,
               cell.cy,
@@ -161,14 +175,14 @@ object WidgetCoffeeCupRenderer {
               dotPaint,
             )
           } else {
-            dotPaint.color = DIM_DOT
+            dotPaint.color = dimDot
             canvas.drawCircle(cell.cx, cell.cy, baseRadius * 0.52f, dotPaint)
           }
         }
       }
     }
 
-    textPaint.color = if (isActive) WHITE else INACTIVE_TEXT
+    textPaint.color = if (isActive) outlineActive else inactiveText
     textPaint.textSize =
       when {
         timerText == "∞" -> step * 3.1f

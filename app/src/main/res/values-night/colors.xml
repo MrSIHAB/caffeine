@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#FF121214</color>
+    <color name="widget_border">#FF2A2A2E</color>
+    <color name="widget_border_active">#8CD71921</color>
+    <color name="widget_chevron">#FF9E9EA7</color>
+    <color name="widget_chevron_disabled">#FF45454D</color>
+    <color name="widget_dot_inactive">#FF3A3A40</color>
+</resources>

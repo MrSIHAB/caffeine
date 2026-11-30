@@ -132,6 +132,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
   fun refreshTelemetryAndWidgets() {
     _telemetry.value = repository.readDeviceTelemetry(appContext)
     _activeWidgetCount.value = readWidgetCount()
+    CaffeineWidgetProvider.updateAllWidgets(appContext)
   }
 
   private fun readWidgetCount(): Int {

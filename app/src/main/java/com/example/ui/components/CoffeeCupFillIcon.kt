@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -39,10 +40,17 @@ private data class CupCell(
 private const val CUP_COLS = 17
 private const val CUP_ROWS = 15
 private const val TOTAL_CUP_COFFEE_ROWS = 9f
-private val CUP_WHITE = Color(0xFFF5F5F7)
-private val CUP_MUTED_OUTLINE = Color(0xFF7C7C85)
-private val CUP_DIM_DOT = Color(0xFF242429)
-private val CUP_TIMER_BACKING = Color(0xC40B0B0D)
+private val CUP_DARK_OUTLINE = Color(0xFFF5F5F7)
+private val CUP_DARK_MUTED_OUTLINE = Color(0xFF7C7C85)
+private val CUP_DARK_DIM_DOT = Color(0xFF242429)
+private val CUP_DARK_TIMER_BACKING = Color(0xC40B0B0D)
+private val CUP_DARK_INACTIVE_TEXT = Color(0xFFB8B8C0)
+
+private val CUP_LIGHT_OUTLINE = Color(0xFF0E0E10)
+private val CUP_LIGHT_MUTED_OUTLINE = Color(0xFF787882)
+private val CUP_LIGHT_DIM_DOT = Color(0xFFE3E3E8)
+private val CUP_LIGHT_TIMER_BACKING = Color(0xEBFFFFFF)
+private val CUP_LIGHT_INACTIVE_TEXT = Color(0xFF5A5A64)
 
 private val CUP_CELLS: List<CupCell> = buildList(128) {
   for (row in 0 until CUP_ROWS) {
@@ -76,7 +84,14 @@ fun CoffeeCupFillIcon(
   progressFraction: Float,
   timerText: String,
   modifier: Modifier = Modifier,
+  isDark: Boolean = isSystemInDarkTheme(),
 ) {
+  val outlineActive = if (isDark) CUP_DARK_OUTLINE else CUP_LIGHT_OUTLINE
+  val outlineMuted = if (isDark) CUP_DARK_MUTED_OUTLINE else CUP_LIGHT_MUTED_OUTLINE
+  val dimDot = if (isDark) CUP_DARK_DIM_DOT else CUP_LIGHT_DIM_DOT
+  val timerBacking = if (isDark) CUP_DARK_TIMER_BACKING else CUP_LIGHT_TIMER_BACKING
+  val inactiveText = if (isDark) CUP_DARK_INACTIVE_TEXT else CUP_LIGHT_INACTIVE_TEXT
+
   val animatedFraction by
     animateFloatAsState(
       targetValue = if (isActive) progressFraction else 0f,
@@ -103,7 +118,7 @@ fun CoffeeCupFillIcon(
         when (cell.type) {
           CupCellType.STEAM -> {
             drawCircle(
-              color = if (isActive) NothingRed else CUP_DIM_DOT,
+              color = if (isActive) NothingRed else dimDot,
               radius = baseRadius * if (isActive) 0.90f else 0.55f,
               center = Offset(cx, cy),
             )
@@ -111,7 +126,7 @@ fun CoffeeCupFillIcon(
 
           CupCellType.OUTLINE -> {
             drawCircle(
-              color = if (isActive) CUP_WHITE else CUP_MUTED_OUTLINE,
+              color = if (isActive) outlineActive else outlineMuted,
               radius = baseRadius * 0.96f,
               center = Offset(cx, cy),
             )
@@ -134,14 +149,14 @@ fun CoffeeCupFillIcon(
                 )
               } else {
                 drawCircle(
-                  color = CUP_DIM_DOT,
+                  color = dimDot,
                   radius = baseRadius * 0.52f,
                   center = Offset(cx, cy),
                 )
               }
             } else {
               drawCircle(
-                color = CUP_DIM_DOT,
+                color = dimDot,
                 radius = baseRadius * 0.52f,
                 center = Offset(cx, cy),
               )
@@ -157,7 +172,7 @@ fun CoffeeCupFillIcon(
         Modifier
           .offset(x = (-10).dp, y = 2.dp)
           .clip(RoundedCornerShape(8.dp))
-          .background(CUP_TIMER_BACKING)
+          .background(timerBacking)
           .padding(horizontal = 8.dp, vertical = 3.dp),
       contentAlignment = Alignment.Center,
     ) {
@@ -171,7 +186,7 @@ fun CoffeeCupFillIcon(
             timerText.length >= 6 -> 12.sp
             else -> 15.sp
           },
-        color = if (isActive) CUP_WHITE else Color(0xFFB8B8C0),
+        color = if (isActive) outlineActive else inactiveText,
       )
     }
   }

@@ -4,7 +4,10 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Configuration
+import android.os.Bundle
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.CaffeineRepository
 import com.example.model.CaffeineDuration
@@ -32,8 +35,25 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
     updateAllWidgets(context)
   }
 
+  override fun onAppWidgetOptionsChanged(
+    context: Context,
+    appWidgetManager: AppWidgetManager,
+    appWidgetId: Int,
+    newOptions: Bundle,
+  ) {
+    super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+    lastRenderSignature = null
+    val state = CaffeineRepository.getInstance(context).state.value
+    updateWidget(context, appWidgetManager, appWidgetId, state)
+  }
+
   companion object {
     @Volatile private var lastRenderSignature: String? = null
+
+    private fun isSystemDarkMode(context: Context): Boolean {
+      val nightMask = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+      return nightMask == Configuration.UI_MODE_NIGHT_YES
+    }
 
     fun updateAllWidgets(context: Context, force: Boolean = false) {
       val manager = AppWidgetManager.getInstance(context)
@@ -61,7 +81,9 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           isInfiniteMode = isInfiniteMode,
           progressFraction = state.progressFraction,
         )
-      val signature = "${state.isActive}|${shownDuration.id}|$filledRows|$timerInsideCup|${ids.size}"
+      val isDark = isSystemDarkMode(context)
+      val signature =
+        "${state.isActive}|${shownDuration.id}|$filledRows|$timerInsideCup|$isDark|${ids.size}"
       if (!force && signature == lastRenderSignature) {
         return
       }
@@ -81,8 +103,15 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
       val views = RemoteViews(context.packageName, R.layout.widget_caffeine)
 
       val isActive = state.isActive
+      val isDark = isSystemDarkMode(context)
       val shownDuration =
         if (isActive) (state.activeDuration ?: state.selectedDuration) else state.selectedDuration
+
+      views.setInt(
+        R.id.widget_root,
+        "setBackgroundResource",
+        if (isActive) R.drawable.widget_bg_nothing_active else R.drawable.widget_bg_nothing,
+      )
 
       val timerInsideCup =
         when {
@@ -97,6 +126,7 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
           isInfiniteMode = shownDuration == CaffeineDuration.INFINITE,
           progressFraction = state.progressFraction,
           timerText = timerInsideCup,
+          isDark = isDark,
         )
       views.setImageViewBitmap(R.id.widget_cup_slot_0, cupBitmap)
       views.setImageViewBitmap(R.id.widget_cup_slot_1, cupBitmap)
@@ -153,6 +183,19 @@ class CaffeineWidgetProvider : AppWidgetProvider() {
         )
       views.setOnClickPendingIntent(R.id.widget_prev_btn, prevPendingIntent)
       views.setOnClickPendingIntent(R.id.widget_next_btn, nextPendingIntent)
+
+      val chevronEnabled = ContextCompat.getColor(context, R.color.widget_chevron)
+      val chevronDisabled = ContextCompat.getColor(context, R.color.widget_chevron_disabled)
+      views.setInt(
+        R.id.widget_prev_btn,
+        "setColorFilter",
+        if (activeIdx <= 0) chevronDisabled else chevronEnabled,
+      )
+      views.setInt(
+        R.id.widget_next_btn,
+        "setColorFilter",
+        if (activeIdx >= CaffeineDuration.entries.lastIndex) chevronDisabled else chevronEnabled,
+      )
 
       appWidgetManager.updateAppWidget(appWidgetId, views)
     }

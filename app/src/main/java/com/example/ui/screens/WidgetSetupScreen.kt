@@ -27,6 +27,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,7 +99,9 @@ import com.example.model.formatRemainingTime
 import com.example.tile.CaffeineTileService
 import com.example.ui.components.CoffeeCupFillIcon
 import com.example.ui.theme.NothingBorderDark
+import com.example.ui.theme.NothingBorderLight
 import com.example.ui.theme.NothingCharcoal
+import com.example.ui.theme.NothingPaperCard
 import com.example.ui.theme.NothingRed
 import com.example.ui.util.NothingHaptics
 import com.example.widget.CaffeineWidgetProvider
@@ -832,6 +835,15 @@ private fun NothingWidget2x2LiveMirror(
     if (!atMin) currentDecrease()
   }
 
+  val isDark = isSystemInDarkTheme()
+  val widgetBg = if (isDark) NothingCharcoal else NothingPaperCard
+  val widgetBorder =
+    if (state.isActive) NothingRed.copy(alpha = 0.55f)
+    else if (isDark) NothingBorderDark else NothingBorderLight
+  val chevronEnabledColor = if (isDark) Color(0xFF9E9EA7) else Color(0xFF4A4A54)
+  val chevronDisabledColor = if (isDark) Color(0xFF45454D) else Color(0xFFC4C4CC)
+  val inactiveDotColor = if (isDark) Color(0xFF3A3A40) else Color(0xFFCFCFD6)
+
   Box(
     modifier =
       Modifier
@@ -839,10 +851,10 @@ private fun NothingWidget2x2LiveMirror(
         .aspectRatio(1f)
         .scale(animatedScale)
         .clip(RoundedCornerShape(26.dp))
-        .background(NothingCharcoal)
+        .background(widgetBg)
         .border(
           width = 1.dp,
-          color = if (state.isActive) NothingRed.copy(alpha = 0.55f) else NothingBorderDark,
+          color = widgetBorder,
           shape = RoundedCornerShape(26.dp),
         )
         .padding(horizontal = 10.dp, vertical = 10.dp)
@@ -981,6 +993,7 @@ private fun NothingWidget2x2LiveMirror(
             isInfiniteMode = targetDuration == CaffeineDuration.INFINITE,
             progressFraction = if (targetDuration == shownDuration) state.progressFraction else 1f,
             timerText = slotTimer,
+            isDark = isDark,
             modifier = Modifier.fillMaxSize().padding(4.dp),
           )
         }
@@ -1005,8 +1018,8 @@ private fun NothingWidget2x2LiveMirror(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
             contentDescription = "Decrease duration",
             tint =
-              if (shownDuration == CaffeineDuration.FIFTEEN_MIN) Color(0xFF45454D)
-              else Color(0xFF9E9EA7),
+              if (shownDuration == CaffeineDuration.FIFTEEN_MIN) chevronDisabledColor
+              else chevronEnabledColor,
             modifier = Modifier.size(16.dp),
           )
         }
@@ -1020,7 +1033,7 @@ private fun NothingWidget2x2LiveMirror(
             val dotSize by animateDpAsState(if (activeDot) 6.dp else 5.dp, label = "dot_size")
             val dotColor by
               animateColorAsState(
-                if (activeDot) NothingRed else Color(0xFF34343A),
+                if (activeDot) NothingRed else inactiveDotColor,
                 label = "dot_color",
               )
             Box(modifier = Modifier.size(dotSize).clip(CircleShape).background(dotColor))
@@ -1040,8 +1053,8 @@ private fun NothingWidget2x2LiveMirror(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = "Increase duration",
             tint =
-              if (shownDuration == CaffeineDuration.INFINITE) Color(0xFF45454D)
-              else Color(0xFF9E9EA7),
+              if (shownDuration == CaffeineDuration.INFINITE) chevronDisabledColor
+              else chevronEnabledColor,
             modifier = Modifier.size(16.dp),
           )
         }
