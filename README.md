@@ -24,7 +24,7 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 - **Dot-Matrix Glyph Dial** — Tap the coffee cup to start or stop keeping your screen awake, or swipe left/right with haptic detents to step through `15m`, `30m`, `45m`, `1h`, and `∞`.
 - **2×2 Home Screen Widget** — Interactive dot-matrix coffee widget with live countdown, quick preset stepping (`‹` / `›`), and automatic **Light & Dark mode** support.
 - **Quick Settings Tile** — Add Caffeine to your Android Control Center with three configurable modes: **Instant Toggle**, **1×1 Preset Cycle**, or **2×1 Duration Picker Dialog** (plus long-press for quick preferences).
-- **Smart Hardware Safeguards** — Automatically stops when you lock the screen or when unplugged battery drops below `10%`, `15%`, or `20%`.
+- **Smart Hardware Safeguards** — Automatically stops when you lock the screen or when an unplugged battery drops below `10%`, `15%`, or `20%`.
 - **Live Notification Controls** — Extend active timers by `+5 MIN` or `STOP` directly from the notification shade.
 - **100% Offline & Private** — Requests **no internet permission**, shows zero ads, and collects zero analytics or telemetry.
 
@@ -35,15 +35,6 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 - **Huawei AppGallery:** [Get Caffeine on AppGallery](https://appgallery.huawei.com/app/C120050281)
 - **GitHub Releases:** [Download APK](https://github.com/mrshiab/caffeine/releases)
 - **Project Website & Privacy Policy:** [`docs/index.html`](docs/index.html) · [`docs/privacy.html`](docs/privacy.html)
-
----
-
-## Version History
-
-| Version | Code | Highlights |
-| :--- | :---: | :--- |
-| **v1.0.1** | `2` | Added automatic Light & Dark mode support to the 2×2 home screen widget and in-app live preview; added `license.txt` and release polish. |
-| **v1.0.0** | `1` | Initial release with dot-matrix Glyph dial, 2×2 interactive home widget, Quick Settings tile + dialog, battery/screen-off safeguards, and static landing/privacy pages. |
 
 ---
 
