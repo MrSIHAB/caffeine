@@ -8,12 +8,14 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 [![Version](https://img.shields.io/badge/Version-1.0.1-D71921?style=for-the-badge)](https://github.com/mrshiab/caffeine/releases)
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-121214?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mrshiab/caffeine)
 [![License](https://img.shields.io/badge/License-MIT-121214?style=for-the-badge)](license.txt)
-[![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](https://mrsihab.github.io/caffeine/privacy.html)
+[![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](docs/privacy.html)
+[![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
 
 <br />
 
-[![Download on Huawei AppGallery](https://img.shields.io/badge/Download%20on-Huawei%20AppGallery-CE0E2D?style=for-the-badge&logo=huawei&logoColor=white)](https://appgallery.huawei.com/app/C120050281)
-[![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
+<a href="https://appgallery.huawei.com/app/C120050281">
+  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Huawei_AppGallery_Badge_Black_EN.svg" alt="Explore it on AppGallery" height="56" />
+</a>
 
 </div>
 
