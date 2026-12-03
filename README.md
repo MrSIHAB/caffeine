@@ -10,7 +10,8 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 [![License](https://img.shields.io/badge/License-MIT-121214?style=for-the-badge)](license.txt)
 [![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](docs/privacy.html)
 [![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
-![Github All Releases](https://img.shields.io/github/downloads/mrsihab/caffeine/total.svg)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/MrSIHAB/Caffeine/total?style=for-the-badge&logo=GitHub&color=000)
+
 
 <br />
 
