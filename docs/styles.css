@@ -456,12 +456,15 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 18px 24px;
+  padding: 10px 0;
 }
 
 .store-badge-img-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   max-width: 100%;
   text-decoration: none;
   transition: transform 0.15s ease, opacity 0.2s ease;
