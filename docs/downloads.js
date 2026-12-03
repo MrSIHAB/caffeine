@@ -23,8 +23,7 @@ window.CAFFEINE_CONFIG = {
     {
       id: "github",
       name: "Get it on GitHub",
-      badgeImage:
-        "https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png",
+      badgeImage: "https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png",
       url: "https://github.com/mrshiab/caffeine/releases",
       enabled: true,
     },
