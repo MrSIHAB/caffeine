@@ -19,6 +19,7 @@
         <span class="brand-name">CAFFEINE</span>
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-pill" href="#download">DOWNLOAD</a>
         <a class="nav-pill" href="#features">FEATURES</a>
         <a class="nav-pill" href="privacy.html">PRIVACY</a>
         <a class="nav-pill accent" href="https://bit.ly/m/shoaibhossain" target="_blank" rel="noopener noreferrer">SUPPORT</a>
@@ -40,8 +41,8 @@
             Lock your display awake for 15m, 30m, 45m, 1h, or Infinite without touching your system Display Timeout settings.
           </p>
           <div class="cta-row">
-            <a class="btn primary" href="https://github.com/mrshiab/caffeine/releases" target="_blank" rel="noopener noreferrer">
-              DOWNLOAD APK
+            <a id="hero-primary-download" class="btn primary" href="#download">
+              DOWNLOAD CAFFEINE
             </a>
             <a class="btn" href="https://github.com/mrshiab/caffeine" target="_blank" rel="noopener noreferrer">
               GITHUB REPOSITORY
@@ -50,9 +51,11 @@
               PRIVACY POLICY
             </a>
           </div>
+          <div id="hero-store-strip" class="hero-store-strip" aria-label="Available Marketplaces"></div>
           <div class="meta-strip">
-            <span>PACKAGE: com.mrsihab.caffeine</span>
-            <span>MIN SDK: ANDROID 7.0+</span>
+            <span id="meta-version">VERSION: 1.0.2</span>
+            <span id="meta-package">PACKAGE: com.mrsihab.caffeine</span>
+            <span id="meta-sdk">MIN SDK: ANDROID 7.0+</span>
             <span>INTERNET PERMISSION: NONE</span>
           </div>
         </div>
@@ -80,6 +83,16 @@
             <button type="button" class="preset-btn" data-idx="4">∞</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">GET CAFFEINE</h2>
+          <span id="download-channel-count" class="section-tag">AVAILABLE PLATFORMS</span>
+        </div>
+        <div id="downloads-grid" class="downloads-grid"></div>
       </div>
     </section>
 
@@ -184,6 +197,131 @@
     </div>
   </footer>
 
+  <script src="downloads.js"></script>
+  <script>
+    (function () {
+      const ICONS = {
+        appgallery:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9.5 12.5a2.5 2.5 0 0 0 5 0"/></svg>',
+        playstore:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/><line x1="5.5" y1="3.5" x2="14.5" y2="14.8"/><line x1="5.5" y1="20.5" x2="14.5" y2="9.2"/></svg>',
+        github:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>',
+        indus:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 15l3-6 3 6"/><path d="M10.2 13h3.6"/></svg>',
+        fdroid:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 4l1.5 3"/><path d="M16 4l-1.5 3"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>',
+        apk:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+        link:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+      };
+
+      const cfg = window.CAFFEINE_CONFIG || {};
+      const channels = Array.isArray(cfg.downloads)
+        ? cfg.downloads.filter((item) => item && item.enabled)
+        : [];
+
+      const versionEl = document.getElementById("meta-version");
+      const pkgEl = document.getElementById("meta-package");
+      const sdkEl = document.getElementById("meta-sdk");
+      if (versionEl && cfg.version) versionEl.textContent = "VERSION: " + cfg.version;
+      if (pkgEl && cfg.packageName) pkgEl.textContent = "PACKAGE: " + cfg.packageName;
+      if (sdkEl && cfg.minAndroid) sdkEl.textContent = "MIN SDK: " + cfg.minAndroid.toUpperCase();
+
+      const stripEl = document.getElementById("hero-store-strip");
+      const gridEl = document.getElementById("downloads-grid");
+      const countEl = document.getElementById("download-channel-count");
+
+      if (countEl) {
+        countEl.textContent =
+          channels.length === 1 ? "1 SOURCE AVAILABLE" : channels.length + " SOURCES AVAILABLE";
+      }
+
+      if (stripEl && channels.length > 0) {
+        const label = document.createElement("span");
+        label.className = "hero-store-label";
+        label.textContent = "AVAILABLE ON:";
+        stripEl.appendChild(label);
+
+        channels.forEach((item) => {
+          const iconSvg = ICONS[item.icon] || ICONS.link;
+          if (item.url) {
+            const chip = document.createElement("a");
+            chip.className = "store-chip";
+            chip.href = item.url;
+            chip.target = "_blank";
+            chip.rel = "noopener noreferrer";
+            chip.innerHTML = iconSvg + "<span></span>";
+            chip.querySelector("span").textContent = item.name;
+            stripEl.appendChild(chip);
+          }
+        });
+      }
+
+      if (gridEl) {
+        channels.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "download-card" + (item.featured ? " featured" : "");
+
+          const top = document.createElement("div");
+          top.className = "download-card-top";
+
+          const iconBox = document.createElement("div");
+          iconBox.className = "store-icon-box";
+          iconBox.innerHTML = ICONS[item.icon] || ICONS.link;
+          top.appendChild(iconBox);
+
+          if (item.badgeText) {
+            const badge = document.createElement("span");
+            badge.className = "store-badge";
+            badge.textContent = item.badgeText;
+            top.appendChild(badge);
+          }
+
+          const body = document.createElement("div");
+          const kicker = document.createElement("div");
+          kicker.className = "card-kicker";
+          kicker.textContent = item.kicker || "DOWNLOAD";
+
+          const title = document.createElement("h3");
+          title.textContent = item.name;
+
+          const desc = document.createElement("p");
+          desc.textContent = item.description || "";
+
+          body.appendChild(kicker);
+          body.appendChild(title);
+          body.appendChild(desc);
+
+          const action = document.createElement("a");
+          const hasUrl = Boolean(item.url && item.url.trim().length > 0);
+          action.className =
+            "btn download-btn" + (item.featured ? " primary" : "") + (hasUrl ? "" : " disabled");
+          if (hasUrl) {
+            action.href = item.url;
+            action.target = "_blank";
+            action.rel = "noopener noreferrer";
+          } else {
+            action.setAttribute("aria-disabled", "true");
+          }
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = hasUrl ? item.actionLabel || "DOWNLOAD" : "COMING SOON";
+          const arrowSpan = document.createElement("span");
+          arrowSpan.setAttribute("aria-hidden", "true");
+          arrowSpan.textContent = hasUrl ? "↗" : "·";
+          action.appendChild(labelSpan);
+          action.appendChild(arrowSpan);
+
+          card.appendChild(top);
+          card.appendChild(body);
+          card.appendChild(action);
+          gridEl.appendChild(card);
+        });
+      }
+    })();
+  </script>
   <script>
     (function () {
       const presets = [
