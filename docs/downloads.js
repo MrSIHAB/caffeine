@@ -16,7 +16,7 @@ window.CAFFEINE_CONFIG = {
       id: "appgallery",
       name: "Explore it on AppGallery",
       badgeImage:
-        "https://raw.githubusercontent.com/MrSIHAB/badge/refs/heads/main/Badge-Black.png",
+        "https://github.com/MrSIHAB/badge/blob/main/explore-it-on-appgallery-black.png?raw=true",
       url: "https://appgallery.huawei.com/app/C120050281",
       enabled: true,
     },
