@@ -219,146 +219,6 @@
           channels.length === 1 ? "1 PLATFORM AVAILABLE" : channels.length + " PLATFORMS AVAILABLE";
       }
 
-      function measureOpaqueBounds(probeImg) {
-        const nw = probeImg.naturalWidth;
-        const nh = probeImg.naturalHeight;
-        if (!nw || !nh) return null;
-
-        const maxDim = 1024;
-        const scale = Math.min(1, maxDim / Math.max(nw, nh));
-        const w = Math.max(1, Math.round(nw * scale));
-        const h = Math.max(1, Math.round(nh * scale));
-
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        if (!ctx) return null;
-
-        ctx.drawImage(probeImg, 0, 0, w, h);
-        let data;
-        try {
-          data = ctx.getImageData(0, 0, w, h).data;
-        } catch (_) {
-          return null;
-        }
-
-        const minRowHits = Math.max(8, Math.round(w * 0.15));
-        const minColHits = Math.max(6, Math.round(h * 0.15));
-        const alphaCutoff = 180;
-
-        let minY = h;
-        let maxY = -1;
-        for (let y = 0; y < h; y++) {
-          const rowOffset = y * w * 4;
-          let rowHits = 0;
-          for (let x = 0; x < w; x++) {
-            if (data[rowOffset + x * 4 + 3] >= alphaCutoff) {
-              rowHits++;
-            }
-          }
-          if (rowHits >= minRowHits) {
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-
-        let minX = w;
-        let maxX = -1;
-        for (let x = 0; x < w; x++) {
-          let colHits = 0;
-          for (let y = 0; y < h; y++) {
-            if (data[(y * w + x) * 4 + 3] >= alphaCutoff) {
-              colHits++;
-            }
-          }
-          if (colHits >= minColHits) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-          }
-        }
-
-        if (maxX < minX || maxY < minY) return null;
-        return {
-          W: w,
-          H: h,
-          x0: minX,
-          y0: minY,
-          vw: maxX - minX + 1,
-          vh: maxY - minY + 1,
-        };
-      }
-
-      function getFallbackBounds(item, img) {
-        const nw = img.naturalWidth;
-        const nh = img.naturalHeight;
-        if (!nw || !nh) return null;
-
-        if (item.crop && item.crop.w > 0 && item.crop.h > 0) {
-          return {
-            W: nw,
-            H: nh,
-            x0: (item.crop.x || 0) * nw,
-            y0: (item.crop.y || 0) * nh,
-            vw: item.crop.w * nw,
-            vh: item.crop.h * nh,
-          };
-        }
-
-        const aspect = nw / nh;
-        if (aspect > 2.35 && aspect < 2.75) {
-          return { W: 646, H: 250, x0: 40, y0: 40, vw: 566, vh: 170 };
-        }
-        return null;
-      }
-
-      function applyVisibleTrim(link, img, bounds) {
-        if (!bounds || bounds.vw <= 0 || bounds.vh <= 0) return;
-        const { W, H, x0, y0, vw, vh } = bounds;
-        const rightGap = W - (x0 + vw);
-        const bottomGap = H - (y0 + vh);
-        if (x0 <= 1 && y0 <= 1 && rightGap <= 1 && bottomGap <= 1) return;
-
-        link.classList.add("trimmed");
-        link.style.setProperty("--badge-ratio", (vw / vh).toFixed(6));
-        img.style.width = ((W / vw) * 100).toFixed(4) + "%";
-        img.style.height = ((H / vh) * 100).toFixed(4) + "%";
-        img.style.left = (-(x0 / vw) * 100).toFixed(4) + "%";
-        img.style.top = (-(y0 / vh) * 100).toFixed(4) + "%";
-      }
-
-      async function normalizeBadgeSize(link, img, item) {
-        try {
-          const res = await fetch(item.badgeImage, {
-            mode: "cors",
-            credentials: "omit",
-            referrerPolicy: "no-referrer",
-          });
-          if (res.ok) {
-            const blob = await res.blob();
-            const objUrl = URL.createObjectURL(blob);
-            try {
-              const probe = new Image();
-              await new Promise((resolve, reject) => {
-                probe.onload = resolve;
-                probe.onerror = reject;
-                probe.src = objUrl;
-              });
-              const bounds = measureOpaqueBounds(probe);
-              if (bounds) {
-                applyVisibleTrim(link, img, bounds);
-                return;
-              }
-            } finally {
-              URL.revokeObjectURL(objUrl);
-            }
-          }
-        } catch (_) {
-          // CORS blocked or network probe unavailable; use fallback template geometry
-        }
-        applyVisibleTrim(link, img, getFallbackBounds(item, img));
-      }
-
       if (badgesEl) {
         channels.forEach((item) => {
           const link = document.createElement("a");
@@ -370,27 +230,13 @@
 
           const img = document.createElement("img");
           img.className = "store-badge-img";
+          img.src = item.badgeImage;
           img.referrerPolicy = "no-referrer";
           img.alt = item.name || "Download Caffeine";
-
-          let handled = false;
-          const onImgLoad = () => {
-            if (handled) return;
-            handled = true;
-            normalizeBadgeSize(link, img, item);
-          };
-
-          img.addEventListener("load", onImgLoad);
           img.addEventListener("error", () => {
-            link.removeAttribute("style");
             link.className = "btn";
             link.textContent = (item.name || "Download") + " ↗";
           });
-
-          img.src = item.badgeImage;
-          if (img.complete && img.naturalWidth > 0) {
-            onImgLoad();
-          }
 
           link.appendChild(img);
           badgesEl.appendChild(link);
