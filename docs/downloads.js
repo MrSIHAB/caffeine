@@ -1,13 +1,11 @@
 /**
- * Dynamic Store Badges Configuration for Caffeine Landing Page
+ * Official Store Badge Configuration for Caffeine Landing Page
  * ------------------------------------------------------------
- * Add or enable marketplaces (Google Play, Indus Appstore, F-Droid, etc.) below:
- * 1. Paste the store listing URL in `url`
- * 2. Set `enabled: true`
- *
- * Optional: set `badgeImage` to an official SVG/PNG badge URL (with automatic local fallback),
- * or use built-in store `icon` keys:
- * "appgallery" | "playstore" | "github" | "indus" | "fdroid" | "galaxystore" | "apk"
+ * Each entry renders an official badge image (`badgeImage`) linking to (`url`).
+ * To add or enable a marketplace (e.g., Google Play, Indus Appstore, F-Droid):
+ * 1. Set `badgeImage` to the official badge image URL
+ * 2. Set `url` to your app's store/download page
+ * 3. Set `enabled: true`
  */
 window.CAFFEINE_CONFIG = {
   version: "1.0.2",
@@ -16,44 +14,40 @@ window.CAFFEINE_CONFIG = {
   downloads: [
     {
       id: "appgallery",
-      prefix: "EXPLORE IT ON",
-      name: "AppGallery",
-      url: "https://appgallery.huawei.com/app/C120050281",
+      name: "Explore it on AppGallery",
       badgeImage:
         "https://commons.wikimedia.org/wiki/Special:FilePath/Huawei_AppGallery_Badge_Black_EN.svg",
-      icon: "appgallery",
+      url: "https://appgallery.huawei.com/app/C120050281",
       enabled: true,
     },
     {
-      id: "github-releases",
-      prefix: "DOWNLOAD ON",
-      name: "GitHub Releases",
+      id: "github",
+      name: "Get it on GitHub",
+      badgeImage:
+        "https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png",
       url: "https://github.com/mrshiab/caffeine/releases",
-      icon: "github",
       enabled: true,
     },
     {
       id: "playstore",
-      prefix: "GET IT ON",
-      name: "Google Play",
+      name: "Get it on Google Play",
+      badgeImage:
+        "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png",
       url: "https://play.google.com/store/apps/details?id=com.mrsihab.caffeine",
-      icon: "playstore",
-      enabled: false,
-    },
-    {
-      id: "indus",
-      prefix: "AVAILABLE ON",
-      name: "Indus Appstore",
-      url: "",
-      icon: "indus",
       enabled: false,
     },
     {
       id: "fdroid",
-      prefix: "GET IT ON",
-      name: "F-Droid",
+      name: "Get it on F-Droid",
+      badgeImage: "https://fdroid.gitlab.io/artwork/badge/get-it-on.png",
       url: "",
-      icon: "fdroid",
+      enabled: false,
+    },
+    {
+      id: "indus",
+      name: "Get it on Indus Appstore",
+      badgeImage: "",
+      url: "",
       enabled: false,
     },
   ],
