@@ -51,7 +51,6 @@
               PRIVACY POLICY
             </a>
           </div>
-          <div id="hero-store-strip" class="hero-store-strip" aria-label="Available Marketplaces"></div>
           <div class="meta-strip">
             <span id="meta-version">VERSION: 1.0.2</span>
             <span id="meta-package">PACKAGE: com.mrsihab.caffeine</span>
@@ -92,7 +91,9 @@
           <h2 class="section-title">GET CAFFEINE</h2>
           <span id="download-channel-count" class="section-tag">AVAILABLE PLATFORMS</span>
         </div>
-        <div id="downloads-grid" class="downloads-grid"></div>
+        <div class="download-badges-wrap">
+          <div id="downloads-badges" class="download-badges" role="list" aria-label="Download Marketplaces"></div>
+        </div>
       </div>
     </section>
 
@@ -229,95 +230,69 @@
       if (pkgEl && cfg.packageName) pkgEl.textContent = "PACKAGE: " + cfg.packageName;
       if (sdkEl && cfg.minAndroid) sdkEl.textContent = "MIN SDK: " + cfg.minAndroid.toUpperCase();
 
-      const stripEl = document.getElementById("hero-store-strip");
-      const gridEl = document.getElementById("downloads-grid");
+      const badgesEl = document.getElementById("downloads-badges");
       const countEl = document.getElementById("download-channel-count");
 
       if (countEl) {
         countEl.textContent =
-          channels.length === 1 ? "1 SOURCE AVAILABLE" : channels.length + " SOURCES AVAILABLE";
+          channels.length === 1 ? "1 PLATFORM AVAILABLE" : channels.length + " PLATFORMS AVAILABLE";
       }
 
-      if (stripEl && channels.length > 0) {
-        const label = document.createElement("span");
-        label.className = "hero-store-label";
-        label.textContent = "AVAILABLE ON:";
-        stripEl.appendChild(label);
-
+      if (badgesEl) {
         channels.forEach((item) => {
-          const iconSvg = ICONS[item.icon] || ICONS.link;
-          if (item.url) {
-            const chip = document.createElement("a");
-            chip.className = "store-chip";
+          const hasUrl = Boolean(item.url && item.url.trim().length > 0);
+          const chip = document.createElement("a");
+          chip.setAttribute("role", "listitem");
+          chip.className =
+            "download-badge-chip" +
+            (item.featured ? " featured" : "") +
+            (hasUrl ? "" : " disabled");
+
+          if (hasUrl) {
             chip.href = item.url;
             chip.target = "_blank";
             chip.rel = "noopener noreferrer";
-            chip.innerHTML = iconSvg + "<span></span>";
-            chip.querySelector("span").textContent = item.name;
-            stripEl.appendChild(chip);
+          } else {
+            chip.setAttribute("aria-disabled", "true");
           }
-        });
-      }
 
-      if (gridEl) {
-        channels.forEach((item) => {
-          const card = document.createElement("article");
-          card.className = "download-card" + (item.featured ? " featured" : "");
+          const iconWrap = document.createElement("span");
+          iconWrap.className = "chip-icon";
+          iconWrap.innerHTML = ICONS[item.icon] || ICONS.link;
 
-          const top = document.createElement("div");
-          top.className = "download-card-top";
+          const textWrap = document.createElement("span");
+          textWrap.className = "chip-text";
 
-          const iconBox = document.createElement("div");
-          iconBox.className = "store-icon-box";
-          iconBox.innerHTML = ICONS[item.icon] || ICONS.link;
-          top.appendChild(iconBox);
+          const kicker = document.createElement("span");
+          kicker.className = "chip-kicker";
+          kicker.textContent = hasUrl ? item.kicker || "GET IT ON" : "COMING SOON";
+
+          const name = document.createElement("span");
+          name.className = "chip-name";
+          name.textContent = item.name;
+
+          textWrap.appendChild(kicker);
+          textWrap.appendChild(name);
+
+          chip.appendChild(iconWrap);
+          chip.appendChild(textWrap);
 
           if (item.badgeText) {
-            const badge = document.createElement("span");
-            badge.className = "store-badge";
-            badge.textContent = item.badgeText;
-            top.appendChild(badge);
+            const tag = document.createElement("span");
+            tag.className = "chip-tag";
+            tag.textContent = item.badgeText;
+            chip.appendChild(tag);
           }
 
-          const body = document.createElement("div");
-          const kicker = document.createElement("div");
-          kicker.className = "card-kicker";
-          kicker.textContent = item.kicker || "DOWNLOAD";
-
-          const title = document.createElement("h3");
-          title.textContent = item.name;
-
-          const desc = document.createElement("p");
-          desc.textContent = item.description || "";
-
-          body.appendChild(kicker);
-          body.appendChild(title);
-          body.appendChild(desc);
-
-          const action = document.createElement("a");
-          const hasUrl = Boolean(item.url && item.url.trim().length > 0);
-          action.className =
-            "btn download-btn" + (item.featured ? " primary" : "") + (hasUrl ? "" : " disabled");
           if (hasUrl) {
-            action.href = item.url;
-            action.target = "_blank";
-            action.rel = "noopener noreferrer";
-          } else {
-            action.setAttribute("aria-disabled", "true");
+            const arrow = document.createElement("span");
+            arrow.className = "chip-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "↗";
+            chip.appendChild(arrow);
           }
 
-          const labelSpan = document.createElement("span");
-          labelSpan.textContent = hasUrl ? item.actionLabel || "DOWNLOAD" : "COMING SOON";
-          const arrowSpan = document.createElement("span");
-          arrowSpan.setAttribute("aria-hidden", "true");
-          arrowSpan.textContent = hasUrl ? "↗" : "·";
-          action.appendChild(labelSpan);
-          action.appendChild(arrowSpan);
-
-          card.appendChild(top);
-          card.appendChild(body);
-          card.appendChild(action);
-          gridEl.appendChild(card);
+          badgesEl.appendChild(chip);
         });
       }
     })();
