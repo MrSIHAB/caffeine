@@ -16,14 +16,14 @@ window.CAFFEINE_CONFIG = {
       id: "appgallery",
       name: "Explore it on AppGallery",
       badgeImage:
-        "https://commons.wikimedia.org/wiki/Special:FilePath/Huawei_AppGallery_Badge_Black_EN.svg",
+        "https://raw.githubusercontent.com/MrSIHAB/badge/refs/heads/main/Badge-Black.png",
       url: "https://appgallery.huawei.com/app/C120050281",
       enabled: true,
     },
     {
       id: "github",
       name: "Get it on GitHub",
-      badgeImage: "https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png",
+      badgeImage: "https://raw.githubusercontent.com/MrSIHAB/badge/refs/heads/main/get-it-on-github.png",
       url: "https://github.com/mrshiab/caffeine/releases",
       enabled: true,
     },
