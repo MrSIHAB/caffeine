@@ -18,6 +18,9 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 <a href="https://appgallery.huawei.com/app/C120050281">
   <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Huawei_AppGallery_Badge_Black_EN.svg" alt="Explore it on AppGallery" height="56" />
 </a>
+<a href="//github.com/MrSIHAB/caffeine/releases">
+  <img src="https://raw.githubusercontent.com/MrSIHAB/badge/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="56" />
+</a>
 
 </div>
 
