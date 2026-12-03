@@ -451,14 +451,7 @@ a {
   margin-top: 16px;
 }
 
-/* Dynamic Download Chips / Badges */
-.download-badges-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 20px;
-}
-
+/* Dynamic GitHub-Style Official Store Badges */
 .download-badges {
   display: flex;
   flex-wrap: wrap;
@@ -466,112 +459,92 @@ a {
   gap: 12px;
 }
 
-.download-badge-chip {
+.store-badge-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 54px;
-  padding: 8px 16px 8px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  transition: border-color 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
-}
-
-.download-badge-chip:hover {
-  border-color: var(--text-muted);
-  transform: translateY(-2px);
-}
-
-.download-badge-chip.featured {
-  background: var(--red);
-  border-color: var(--red);
+  gap: 11px;
+  height: 54px;
+  min-width: 174px;
+  padding: 0 16px 0 13px;
+  border-radius: 10px;
+  background: #050507;
+  border: 1.5px solid #a6a6ad;
   color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.download-badge-chip.featured:hover {
-  border-color: var(--red);
-  opacity: 0.94;
+.store-badge-btn:hover {
+  transform: translateY(-2px);
+  border-color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
 }
 
-.download-badge-chip.disabled {
+.store-badge-btn.disabled {
   opacity: 0.55;
   cursor: default;
   pointer-events: none;
 }
 
-.chip-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1px solid var(--border);
+.store-badge-logo {
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text);
   flex-shrink: 0;
 }
 
-.download-badge-chip.featured .chip-icon {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.26);
-  color: #ffffff;
+.store-badge-logo svg {
+  width: 28px;
+  height: 28px;
+  display: block;
 }
 
-.chip-icon svg {
-  width: 18px;
-  height: 18px;
-}
-
-.chip-text {
+.store-badge-copy {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  justify-content: center;
+  line-height: 1.08;
+  text-align: left;
 }
 
-.chip-kicker {
-  font-family: 'JetBrains Mono', monospace;
+.store-badge-prefix {
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: #d4d4dc;
+  margin-bottom: 2px;
 }
 
-.download-badge-chip.featured .chip-kicker {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.chip-name {
-  font-size: 0.95rem;
+.store-badge-title {
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-size: 1.06rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.chip-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-}
-
-.download-badge-chip.featured .chip-tag {
-  background: rgba(0, 0, 0, 0.22);
-  border-color: rgba(255, 255, 255, 0.25);
+  letter-spacing: -0.01em;
   color: #ffffff;
+  white-space: nowrap;
 }
 
-.chip-arrow {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  opacity: 0.75;
+.store-badge-img-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+
+.store-badge-img-link:hover {
+  transform: translateY(-2px);
+}
+
+.store-badge-img {
+  height: 54px;
+  width: auto;
+  display: block;
 }
 
 /* Privacy Policy Article */
