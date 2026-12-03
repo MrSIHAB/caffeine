@@ -51,6 +51,7 @@
               PRIVACY POLICY
             </a>
           </div>
+          <div id="hero-store-strip" class="hero-store-strip" aria-label="Available Marketplaces"></div>
           <div class="meta-strip">
             <span id="meta-version">VERSION: 1.0.2</span>
             <span id="meta-package">PACKAGE: com.mrsihab.caffeine</span>
@@ -91,7 +92,7 @@
           <h2 class="section-title">GET CAFFEINE</h2>
           <span id="download-channel-count" class="section-tag">AVAILABLE PLATFORMS</span>
         </div>
-        <div id="downloads-badges" class="download-badges" role="list" aria-label="Download Marketplaces"></div>
+        <div id="downloads-grid" class="downloads-grid"></div>
       </div>
     </section>
 
@@ -199,21 +200,21 @@
   <script src="downloads.js"></script>
   <script>
     (function () {
-      const STORE_LOGOS = {
+      const ICONS = {
         appgallery:
-          '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="7" fill="#CE0E2D"/><path d="M11 10.5v2a5 5 0 0 0 10 0v-2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><text x="16" y="24.2" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="6.2" font-weight="700">AG</text></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M9.5 12.5a2.5 2.5 0 0 0 5 0"/></svg>',
         playstore:
-          '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 3.6c-.4.4-.6 1-.6 1.8v21.2c0 .8.2 1.4.6 1.8l.1.1L17.5 16.6v-.3L5.6 3.5l-.1.1z" fill="#00D2FF"/><path d="M21.4 20.6l-3.9-4v-.3l3.9-4 .1.1 4.7 2.7c1.3.8 1.3 2 0 2.8l-4.7 2.6-.1.1z" fill="#FFCE00"/><path d="M21.5 20.5L17.5 16.5 5.5 28.4c.4.5 1.2.5 2.1 0l13.9-7.9z" fill="#F43E3B"/><path d="M21.5 11.5L7.6 3.6c-.9-.5-1.7-.5-2.1 0l12 11.9 4-4z" fill="#00E676"/></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/><line x1="5.5" y1="3.5" x2="14.5" y2="14.8"/><line x1="5.5" y1="20.5" x2="14.5" y2="9.2"/></svg>',
         github:
-          '<svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>',
         indus:
-          '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="indusGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF5E3A"/><stop offset="100%" stop-color="#FF2A68"/></linearGradient></defs><rect x="3" y="4" width="26" height="24" rx="7" fill="url(#indusGrad)"/><path d="M11 21l5-10 5 10" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 18h6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 15l3-6 3 6"/><path d="M10.2 13h3.6"/></svg>',
         fdroid:
-          '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.5 5.5l2.3 3.4M23.5 5.5l-2.3 3.4" stroke="#8AB4F8" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="8.5" width="21" height="7" rx="2.5" fill="#8AB4F8"/><circle cx="11.5" cy="12" r="1.4" fill="#0B0B0D"/><circle cx="20.5" cy="12" r="1.4" fill="#0B0B0D"/><rect x="5.5" y="16.8" width="21" height="10.2" rx="3" fill="#0D47A1"/><circle cx="16" cy="21.9" r="3.2" fill="none" stroke="#FFFFFF" stroke-width="1.8"/></svg>',
-        galaxystore:
-          '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="galaxyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF3B8B"/><stop offset="100%" stop-color="#FF6D3F"/></linearGradient></defs><rect x="3" y="4" width="26" height="24" rx="7" fill="url(#galaxyGrad)"/><path d="M10.5 13h11l-.8 9.2h-9.4L10.5 13z" fill="#FFFFFF"/><path d="M13 13v-1.2a3 3 0 0 1 6 0V13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>',
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M8 4l1.5 3"/><path d="M16 4l-1.5 3"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>',
         apk:
-          '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="7" fill="#3DDC84"/><path d="M16 9.5v10m0 0l-4-4m4 4l4-4M10 23h12" fill="none" stroke="#0B0B0D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+        link:
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
       };
 
       const cfg = window.CAFFEINE_CONFIG || {};
@@ -228,68 +229,95 @@
       if (pkgEl && cfg.packageName) pkgEl.textContent = "PACKAGE: " + cfg.packageName;
       if (sdkEl && cfg.minAndroid) sdkEl.textContent = "MIN SDK: " + cfg.minAndroid.toUpperCase();
 
-      const badgesEl = document.getElementById("downloads-badges");
+      const stripEl = document.getElementById("hero-store-strip");
+      const gridEl = document.getElementById("downloads-grid");
       const countEl = document.getElementById("download-channel-count");
 
       if (countEl) {
         countEl.textContent =
-          channels.length === 1 ? "1 PLATFORM AVAILABLE" : channels.length + " PLATFORMS AVAILABLE";
+          channels.length === 1 ? "1 SOURCE AVAILABLE" : channels.length + " SOURCES AVAILABLE";
       }
 
-      if (badgesEl) {
+      if (stripEl && channels.length > 0) {
+        const label = document.createElement("span");
+        label.className = "hero-store-label";
+        label.textContent = "AVAILABLE ON:";
+        stripEl.appendChild(label);
+
         channels.forEach((item) => {
-          const hasUrl = Boolean(item.url && item.url.trim().length > 0);
+          const iconSvg = ICONS[item.icon] || ICONS.link;
+          if (item.url) {
+            const chip = document.createElement("a");
+            chip.className = "store-chip";
+            chip.href = item.url;
+            chip.target = "_blank";
+            chip.rel = "noopener noreferrer";
+            chip.innerHTML = iconSvg + "<span></span>";
+            chip.querySelector("span").textContent = item.name;
+            stripEl.appendChild(chip);
+          }
+        });
+      }
 
-          if (item.badgeImage) {
-            const imgLink = document.createElement("a");
-            imgLink.setAttribute("role", "listitem");
-            imgLink.className = "store-badge-img-link";
-            if (hasUrl) {
-              imgLink.href = item.url;
-              imgLink.target = "_blank";
-              imgLink.rel = "noopener noreferrer";
-            }
-            const img = document.createElement("img");
-            img.className = "store-badge-img";
-            img.src = item.badgeImage;
-            img.alt = (item.prefix ? item.prefix + " " : "") + item.name;
-            imgLink.appendChild(img);
-            badgesEl.appendChild(imgLink);
-            return;
+      if (gridEl) {
+        channels.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "download-card" + (item.featured ? " featured" : "");
+
+          const top = document.createElement("div");
+          top.className = "download-card-top";
+
+          const iconBox = document.createElement("div");
+          iconBox.className = "store-icon-box";
+          iconBox.innerHTML = ICONS[item.icon] || ICONS.link;
+          top.appendChild(iconBox);
+
+          if (item.badgeText) {
+            const badge = document.createElement("span");
+            badge.className = "store-badge";
+            badge.textContent = item.badgeText;
+            top.appendChild(badge);
           }
 
-          const badge = document.createElement("a");
-          badge.setAttribute("role", "listitem");
-          badge.className = "store-badge-btn" + (hasUrl ? "" : " disabled");
+          const body = document.createElement("div");
+          const kicker = document.createElement("div");
+          kicker.className = "card-kicker";
+          kicker.textContent = item.kicker || "DOWNLOAD";
 
-          if (hasUrl) {
-            badge.href = item.url;
-            badge.target = "_blank";
-            badge.rel = "noopener noreferrer";
-          } else {
-            badge.setAttribute("aria-disabled", "true");
-          }
-
-          const logo = document.createElement("span");
-          logo.className = "store-badge-logo";
-          logo.innerHTML = STORE_LOGOS[item.icon] || STORE_LOGOS.apk;
-
-          const copy = document.createElement("span");
-          copy.className = "store-badge-copy";
-
-          const prefix = document.createElement("span");
-          prefix.className = "store-badge-prefix";
-          prefix.textContent = hasUrl ? item.prefix || "GET IT ON" : "COMING SOON";
-
-          const title = document.createElement("span");
-          title.className = "store-badge-title";
+          const title = document.createElement("h3");
           title.textContent = item.name;
 
-          copy.appendChild(prefix);
-          copy.appendChild(title);
-          badge.appendChild(logo);
-          badge.appendChild(copy);
-          badgesEl.appendChild(badge);
+          const desc = document.createElement("p");
+          desc.textContent = item.description || "";
+
+          body.appendChild(kicker);
+          body.appendChild(title);
+          body.appendChild(desc);
+
+          const action = document.createElement("a");
+          const hasUrl = Boolean(item.url && item.url.trim().length > 0);
+          action.className =
+            "btn download-btn" + (item.featured ? " primary" : "") + (hasUrl ? "" : " disabled");
+          if (hasUrl) {
+            action.href = item.url;
+            action.target = "_blank";
+            action.rel = "noopener noreferrer";
+          } else {
+            action.setAttribute("aria-disabled", "true");
+          }
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = hasUrl ? item.actionLabel || "DOWNLOAD" : "COMING SOON";
+          const arrowSpan = document.createElement("span");
+          arrowSpan.setAttribute("aria-hidden", "true");
+          arrowSpan.textContent = hasUrl ? "↗" : "·";
+          action.appendChild(labelSpan);
+          action.appendChild(arrowSpan);
+
+          card.appendChild(top);
+          card.appendChild(body);
+          card.appendChild(action);
+          gridEl.appendChild(card);
         });
       }
     })();
