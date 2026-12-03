@@ -10,6 +10,7 @@
   --dot-grid: rgba(11, 11, 13, 0.08);
   --cup-dim: #d2d2d8;
   --cup-outline: #1c1c21;
+  --badge-height: 56px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -465,9 +466,18 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  height: var(--badge-height);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
   max-width: 100%;
   text-decoration: none;
   transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.store-badge-img-link.trimmed {
+  width: calc(var(--badge-height) * var(--badge-ratio, 3.33));
+  max-width: none;
 }
 
 .store-badge-img-link:hover {
@@ -476,12 +486,19 @@ a {
 }
 
 .store-badge-img {
-  height: 56px;
+  height: 100%;
   width: auto;
-  max-width: 100%;
+  max-width: none;
   object-fit: contain;
   display: block;
   border-radius: 8px;
+}
+
+.store-badge-img-link.trimmed .store-badge-img {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+  border-radius: 0;
 }
 
 .store-badge-img-link.disabled {
@@ -605,5 +622,11 @@ a {
 
   .policy-card {
     padding: 22px;
+  }
+}
+
+@media (max-width: 520px) {
+  :root {
+    --badge-height: 48px;
   }
 }
