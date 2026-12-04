@@ -1,0 +1,8 @@
+Initial Release:
+
+- Dot-Matrix Glyph Dial — Tap the coffee cup to start or stop keeping your screen awake, or swipe left/right with haptic detents to step through 15m, 30m, 45m, 1h, and ∞.
+- 2×2 Home Screen Widget — Interactive dot-matrix coffee widget with live countdown, quick preset stepping (‹ / ›), and automatic Light & Dark mode support.
+- Quick Settings Tile — Add Caffeine to your Android Control Center with three configurable modes: Instant Toggle, 1×1 Preset Cycle, or 2×1 Duration Picker Dialog (plus long-press for quick preferences).
+- Smart Hardware Safeguards — Automatically stops when you lock the screen or when an unplugged battery drops below 10%, 15%, or 20%.
+- Live Notification Controls — Extend active timers by +5 MIN or STOP directly from the notification shade.
+- 100% Offline & Private — Requests no internet permission, shows zero ads, and collects zero analytics or telemetry.
