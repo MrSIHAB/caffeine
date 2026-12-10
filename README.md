@@ -6,7 +6,7 @@
 Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching system timeout settings.
 
 [![Version](https://img.shields.io/github/v/release/MrSIHAB/Caffeine?style=for-the-badge&logo=github&color=D71921)](https://github.com/MrSIHAB/caffeine/releases)
-[![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-121214?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mrshiab/caffeine)
+[![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-121214?style=for-the-badge&logo=android&logoColor=white)](https://github.com/MrSIHAB/caffeine)
 [![License](https://img.shields.io/badge/License-MIT-121214?style=for-the-badge)](license.txt)
 [![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](docs/privacy.html)
 [![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
@@ -40,7 +40,7 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 ## Download
 
 - **Huawei AppGallery:** [Get Caffeine on AppGallery](https://appgallery.huawei.com/app/C120050281)
-- **GitHub Releases:** [Download APK](https://github.com/mrshiab/caffeine/releases)
+- **GitHub Releases:** [Download APK](https://github.com/MrSIHAB/caffeine/releases)
 - **Project Website & Privacy Policy:** [`docs/index.html`](docs/index.html) · [`docs/privacy.html`](docs/privacy.html)
 
 ---
@@ -68,7 +68,7 @@ Caffeine requests only the minimum system permissions needed to keep your displa
 
 ## Developer & Support
 
-Built by **Shoaib Hossain** ([@MrSIHAB](https://github.com/MrSIHAB)) · [Portfolio](https://port.sihab.deno.net) · [Source Repository](https://github.com/mrshiab/caffeine)
+Built by **Shoaib Hossain** ([@MrSIHAB](https://github.com/MrSIHAB)) · [Portfolio](https://port.sihab.deno.net) · [Source Repository](https://github.com/MrSIHAB/caffeine)
 
 If Caffeine helps keep your screen and workflow awake, consider supporting continued open-source development:
 

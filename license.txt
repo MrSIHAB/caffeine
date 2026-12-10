@@ -2,7 +2,7 @@ MIT License
 
 Copyright (c) 2026 Shoaib Hossain (@MrSIHAB)
 Project: Caffeine (com.mrsihab.caffeine)
-Repository: https://github.com/mrshiab/caffeine
+Repository: https://github.com/MrSIHAB/caffeine
 Author: https://github.com/MrSIHAB
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

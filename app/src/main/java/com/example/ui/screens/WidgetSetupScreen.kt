@@ -615,7 +615,7 @@ private fun DeveloperCreditCard() {
         DeveloperLinkPill(
           label = "REPO",
           icon = Icons.Outlined.Code,
-          onClick = { openSafely("https://github.com/mrshiab/caffeine") },
+          onClick = { openSafely("https://github.com/MrSIHAB/caffeine") },
           modifier = Modifier.weight(1f).testTag("dev_link_repo"),
         )
         DeveloperLinkPill(
