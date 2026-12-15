@@ -28,6 +28,13 @@ window.CAFFEINE_CONFIG = {
       enabled: true,
     },
     {
+      id: "apkpure",
+      name: "Download on ApkPure",
+      badgeImage: "https://github.com/MrSIHAB/badge/blob/main/apkpure/outlined.png?raw=true",
+      url: "https://apkpure.com/p/com.mrsihab.caffeine",
+      enabled: true,
+    },
+    {
       id: "playstore",
       name: "Get it on Google Play",
       badgeImage:
