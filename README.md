@@ -43,14 +43,6 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 
 ---
 
-## Download
-
-- **Huawei AppGallery:** [Get Caffeine on AppGallery](https://appgallery.huawei.com/app/C120050281)
-- **GitHub Releases:** [Download APK](https://github.com/MrSIHAB/caffeine/releases)
-- **Project Website & Privacy Policy:** [`docs/index.html`](docs/index.html) · [`docs/privacy.html`](docs/privacy.html)
-
----
-
 ## Permissions
 
 Caffeine requests only the minimum system permissions needed to keep your display awake:
@@ -61,14 +53,6 @@ Caffeine requests only the minimum system permissions needed to keep your displa
 - `VIBRATE` — Provides subtle tactile feedback on dial gestures and taps.
 
 > **No `INTERNET` permission** — all preferences stay strictly on your device.
-
----
-
-## Build From Source
-
-- **Requirements:** Android Studio (AGP 9.1+) and JDK 11+
-- **Package ID:** `com.mrsihab.caffeine` (`minSdk 24`, `targetSdk 36`)
-- **Stack:** Kotlin, Jetpack Compose, Material 3, Coroutines, Foreground Service, AppWidget, Quick Settings Tile
 
 ---
 
