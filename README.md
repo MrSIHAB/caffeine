@@ -6,11 +6,11 @@
 Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching system timeout settings.
 
 [![Version](https://img.shields.io/github/v/release/MrSIHAB/Caffeine?style=for-the-badge&logo=github&color=D71921)](https://github.com/MrSIHAB/caffeine/releases)
-[![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024--36)-121214?style=for-the-badge&logo=android&logoColor=white)](https://github.com/MrSIHAB/caffeine)
 [![License](https://img.shields.io/badge/License-MIT-121214?style=for-the-badge)](license.txt)
 [![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](docs/privacy.html)
-[![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/MrSIHAB/Caffeine/total?style=for-the-badge&logo=GitHub&color=000)
+
+[![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
 
 
 <br />
@@ -26,6 +26,7 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 <a href="https://apkpure.com/p/com.mrsihab.caffeine">
   <img src="https://github.com/MrSIHAB/badge/blob/main/apkpure/outlined.png?raw=true" alt="Download on Apkpure" height="56" />
 </a>
+<a href="https://rookieenough.github.io/Orion-Data/app/?id=caffeine">  <img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" alt="Get it on Orion Store" height="60"></a>
 
 
 </div>

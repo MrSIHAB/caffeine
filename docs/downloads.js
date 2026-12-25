@@ -34,26 +34,11 @@ window.CAFFEINE_CONFIG = {
       enabled: true,
     },
     {
-      id: "playstore",
-      name: "Get it on Google Play",
-      badgeImage:
-        "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png",
-      url: "https://play.google.com/store/apps/details?id=com.mrsihab.caffeine",
-      enabled: false,
-    },
-    {
-      id: "fdroid",
-      name: "Get it on F-Droid",
-      badgeImage: "https://fdroid.gitlab.io/artwork/badge/get-it-on.png",
-      url: "",
-      enabled: false,
-    },
-    {
-      id: "indus",
-      name: "Get it on Indus Appstore",
-      badgeImage: "",
-      url: "",
-      enabled: false,
+      id: "orionstore",
+      name: "Get on Orion Store",
+      badgeImage: "https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png",
+      url: "https://rookieenough.github.io/Orion-Data/app/?id%3Dcaffeine",
+      enabled: true,
     },
   ],
 };
