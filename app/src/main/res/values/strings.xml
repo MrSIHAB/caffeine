@@ -19,4 +19,7 @@
     <string name="widget_toggle_cd">Toggle Caffeine</string>
     <string name="widget_prev_cd">Decrease Caffeine duration</string>
     <string name="widget_next_cd">Increase Caffeine duration</string>
+    <string name="widget_m3_name">Caffeine Quick Toggle</string>
+    <string name="widget_m3_description">Minimalist 2×2 Material 3 Expressive toggle with per-widget duration selection.</string>
+    <string name="widget_m3_toggle_cd">Toggle configured Caffeine duration</string>
 </resources>

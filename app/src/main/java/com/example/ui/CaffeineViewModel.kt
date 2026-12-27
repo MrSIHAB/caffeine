@@ -6,12 +6,14 @@ import android.content.ComponentName
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.CaffeineRepository
+import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
 import com.example.model.QuickTileMode
 import com.example.service.CaffeineService
 import com.example.widget.CaffeineWidgetProvider
+import com.example.widget.M3WidgetProvider
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +35,9 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
   private val _activeWidgetCount = MutableStateFlow(readWidgetCount())
   val activeWidgetCount: StateFlow<Int> = _activeWidgetCount.asStateFlow()
 
+  private val _activeM3WidgetCount = MutableStateFlow(readM3WidgetCount())
+  val activeM3WidgetCount: StateFlow<Int> = _activeM3WidgetCount.asStateFlow()
+
   private var pollingJob: Job? = null
 
   fun setForegroundPolling(active: Boolean) {
@@ -43,6 +48,7 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
           while (isActive) {
             _telemetry.value = repository.readDeviceTelemetry(appContext)
             _activeWidgetCount.value = readWidgetCount()
+            _activeM3WidgetCount.value = readM3WidgetCount()
             delay(4000L)
           }
         }
@@ -129,16 +135,32 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     CaffeineService.requestTileSync(appContext)
   }
 
+  fun onSelectVisualStyle(style: AppVisualStyle) {
+    repository.setAppVisualStyle(style)
+  }
+
   fun refreshTelemetryAndWidgets() {
     _telemetry.value = repository.readDeviceTelemetry(appContext)
     _activeWidgetCount.value = readWidgetCount()
+    _activeM3WidgetCount.value = readM3WidgetCount()
     CaffeineWidgetProvider.updateAllWidgets(appContext)
+    M3WidgetProvider.updateAllWidgets(appContext)
   }
 
   private fun readWidgetCount(): Int {
     return try {
       val manager = AppWidgetManager.getInstance(appContext)
       val component = ComponentName(appContext, CaffeineWidgetProvider::class.java)
+      manager.getAppWidgetIds(component).size
+    } catch (_: Exception) {
+      0
+    }
+  }
+
+  private fun readM3WidgetCount(): Int {
+    return try {
+      val manager = AppWidgetManager.getInstance(appContext)
+      val component = ComponentName(appContext, M3WidgetProvider::class.java)
       manager.getAppWidgetIds(component).size
     } catch (_: Exception) {
       0

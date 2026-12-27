@@ -52,15 +52,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.model.AppVisualStyle
+import com.example.model.CaffeineState
+import com.example.model.DeviceTelemetry
 import com.example.ui.CaffeineViewModel
 import com.example.ui.screens.CaffeineHomeScreen
 import com.example.ui.screens.WidgetSetupScreen
 import com.example.ui.theme.CaffeineTheme
 import com.example.ui.theme.NothingRed
 
-private enum class CaffeineTab(val label: String) {
-  CAFFEINE("CAFFEINE"),
-  WIDGET("WIDGET & OS"),
+private enum class CaffeineTab(val m3Label: String, val nothingLabel: String) {
+  CAFFEINE("Caffeine", "CAFFEINE"),
+  WIDGET("Widgets & OS", "WIDGET & OS"),
 }
 
 class MainActivity : ComponentActivity() {
@@ -75,6 +78,7 @@ class MainActivity : ComponentActivity() {
       val state by viewModel.state.collectAsStateWithLifecycle()
       val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
       val widgetCount by viewModel.activeWidgetCount.collectAsStateWithLifecycle()
+      val m3WidgetCount by viewModel.activeM3WidgetCount.collectAsStateWithLifecycle()
 
       // Keep window screen-on flag synced while Activity is foregrounded and Caffeine is active
       LaunchedEffect(state.isActive) {
@@ -101,12 +105,13 @@ class MainActivity : ComponentActivity() {
         }
       }
 
-      CaffeineTheme {
+      CaffeineTheme(visualStyle = state.appVisualStyle) {
         CaffeineAppShell(
           viewModel = viewModel,
           state = state,
           telemetry = telemetry,
           widgetCount = widgetCount,
+          m3WidgetCount = m3WidgetCount,
         )
       }
     }
@@ -121,11 +126,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun CaffeineAppShell(
   viewModel: CaffeineViewModel,
-  state: com.example.model.CaffeineState,
-  telemetry: com.example.model.DeviceTelemetry,
+  state: CaffeineState,
+  telemetry: DeviceTelemetry,
   widgetCount: Int,
+  m3WidgetCount: Int,
 ) {
   val context = LocalContext.current
+  val isM3 = state.appVisualStyle == AppVisualStyle.MATERIAL_3
   var currentTab by rememberSaveable { mutableStateOf(CaffeineTab.CAFFEINE) }
   var hasNotificationPermission by rememberSaveable {
     mutableStateOf(
@@ -155,6 +162,13 @@ private fun CaffeineAppShell(
     currentTab = CaffeineTab.CAFFEINE
   }
 
+  val navBarContainer =
+    if (isM3) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface
+  val indicatorColor =
+    if (isM3) MaterialTheme.colorScheme.primaryContainer else NothingRed
+  val selectedIconTint =
+    if (isM3) NothingRed else Color.White
+
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val isExpanded = maxWidth >= 600.dp
 
@@ -166,11 +180,12 @@ private fun CaffeineAppShell(
       ) { innerPadding ->
         Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
           NavigationRail(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = navBarContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
           ) {
             CaffeineTab.entries.forEach { tab ->
               val selected = currentTab == tab
+              val label = if (isM3) tab.m3Label else tab.nothingLabel
               NavigationRailItem(
                 selected = selected,
                 onClick = { currentTab = tab },
@@ -182,15 +197,15 @@ private fun CaffeineAppShell(
                       } else {
                         if (selected) Icons.Filled.Widgets else Icons.Outlined.Widgets
                       },
-                    contentDescription = tab.label,
+                    contentDescription = label,
                   )
                 },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                 colors =
                   NavigationRailItemDefaults.colors(
-                    selectedIconColor = Color.White,
+                    selectedIconColor = selectedIconTint,
                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = NothingRed,
+                    indicatorColor = indicatorColor,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                   ),
@@ -206,6 +221,7 @@ private fun CaffeineAppShell(
               state = state,
               telemetry = telemetry,
               widgetCount = widgetCount,
+              m3WidgetCount = m3WidgetCount,
               hasNotificationPermission = hasNotificationPermission,
               viewModel = viewModel,
               onRequestNotificationIfNeeded = requestNotifIfNeeded,
@@ -220,12 +236,14 @@ private fun CaffeineAppShell(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
           NavigationBar(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = navBarContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
             windowInsets = WindowInsets.navigationBars,
+            tonalElevation = if (isM3) 2.dp else 0.dp,
           ) {
             CaffeineTab.entries.forEach { tab ->
               val selected = currentTab == tab
+              val label = if (isM3) tab.m3Label else tab.nothingLabel
               NavigationBarItem(
                 selected = selected,
                 onClick = { currentTab = tab },
@@ -237,15 +255,15 @@ private fun CaffeineAppShell(
                       } else {
                         if (selected) Icons.Filled.Widgets else Icons.Outlined.Widgets
                       },
-                    contentDescription = tab.label,
+                    contentDescription = label,
                   )
                 },
-                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                 colors =
                   NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.White,
+                    selectedIconColor = selectedIconTint,
                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = NothingRed,
+                    indicatorColor = indicatorColor,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                   ),
@@ -262,6 +280,7 @@ private fun CaffeineAppShell(
             state = state,
             telemetry = telemetry,
             widgetCount = widgetCount,
+            m3WidgetCount = m3WidgetCount,
             hasNotificationPermission = hasNotificationPermission,
             viewModel = viewModel,
             onRequestNotificationIfNeeded = requestNotifIfNeeded,
@@ -276,9 +295,10 @@ private fun CaffeineAppShell(
 private fun TabContent(
   currentTab: CaffeineTab,
   isWideLayout: Boolean,
-  state: com.example.model.CaffeineState,
-  telemetry: com.example.model.DeviceTelemetry,
+  state: CaffeineState,
+  telemetry: DeviceTelemetry,
   widgetCount: Int,
+  m3WidgetCount: Int,
   hasNotificationPermission: Boolean,
   viewModel: CaffeineViewModel,
   onRequestNotificationIfNeeded: () -> Unit,
@@ -306,6 +326,7 @@ private fun TabContent(
       WidgetSetupScreen(
         state = state,
         activeWidgetCount = widgetCount,
+        activeM3WidgetCount = m3WidgetCount,
         hasNotificationPermission = hasNotificationPermission,
         onIncreaseDuration = viewModel::onIncreaseDuration,
         onDecreaseDuration = viewModel::onDecreaseDuration,
@@ -316,6 +337,7 @@ private fun TabContent(
         onToggleAutoStopScreenOff = viewModel::onToggleAutoStopScreenOff,
         onSelectLowBatteryGuard = viewModel::onSelectLowBatteryGuard,
         onSelectQuickTileMode = viewModel::onSelectQuickTileMode,
+        onSelectVisualStyle = viewModel::onSelectVisualStyle,
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
       )

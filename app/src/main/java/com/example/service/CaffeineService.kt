@@ -29,6 +29,7 @@ import com.example.model.formatRemainingTime
 import com.example.tile.CaffeineTileService
 import com.example.ui.util.NothingHaptics
 import com.example.widget.CaffeineWidgetProvider
+import com.example.widget.M3WidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -98,6 +99,7 @@ class CaffeineService : Service() {
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     CaffeineWidgetProvider.updateAllWidgets(this, force = true)
+    M3WidgetProvider.updateAllWidgets(this, force = true)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -145,6 +147,10 @@ class CaffeineService : Service() {
       ACTION_SELECT_PRESET -> {
         val requested = CaffeineDuration.fromId(durationId)
         val current = repository.state.value
+        val turningOn = !(current.isActive && current.activeDuration == requested)
+        if (fromWidget) {
+          NothingHaptics.performWidgetTapVibration(applicationContext, turningOn = turningOn)
+        }
         if (current.isActive && current.activeDuration == requested) {
           stopCaffeineSession()
         } else {
@@ -234,6 +240,7 @@ class CaffeineService : Service() {
           if (!isInfinite && powerManager.isInteractive) {
             notificationManager.notify(NOTIFICATION_ID, buildNotification(current))
             CaffeineWidgetProvider.updateAllWidgets(this@CaffeineService)
+            M3WidgetProvider.updateAllWidgets(this@CaffeineService)
           }
         }
       }
@@ -304,6 +311,7 @@ class CaffeineService : Service() {
 
   private fun syncExternalSurfaces() {
     CaffeineWidgetProvider.updateAllWidgets(this)
+    M3WidgetProvider.updateAllWidgets(this)
     requestTileSync(this)
   }
 
@@ -437,6 +445,7 @@ class CaffeineService : Service() {
       }
       CaffeineRepository.getInstance(context).deactivate()
       CaffeineWidgetProvider.updateAllWidgets(context)
+      M3WidgetProvider.updateAllWidgets(context)
       requestTileSync(context)
     }
 

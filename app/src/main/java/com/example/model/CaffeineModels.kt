@@ -83,6 +83,31 @@ enum class ThemeMode(val label: String) {
   SYSTEM("System"),
 }
 
+enum class AppVisualStyle(
+  val id: String,
+  val label: String,
+  val shortLabel: String,
+  val description: String,
+) {
+  MATERIAL_3(
+    id = "material_3",
+    label = "Modern Material 3",
+    shortLabel = "MATERIAL 3",
+    description = "Soft expressive sans, rounded tonal surfaces & red accents",
+  ),
+  NOTHING(
+    id = "nothing",
+    label = "Nothing Style",
+    shortLabel = "NOTHING",
+    description = "Classic dot-matrix numerals, hairline borders & Glyph dial",
+  );
+
+  companion object {
+    fun fromId(id: String?): AppVisualStyle =
+      entries.firstOrNull { it.id == id } ?: MATERIAL_3
+  }
+}
+
 data class CaffeineState(
   val isActive: Boolean = false,
   val selectedDuration: CaffeineDuration = CaffeineDuration.FIFTEEN_MIN,
@@ -93,6 +118,7 @@ data class CaffeineState(
   val autoStopOnScreenOff: Boolean = true,
   val lowBatteryGuardPercent: Int = 15,
   val themeMode: ThemeMode = ThemeMode.DARK,
+  val appVisualStyle: AppVisualStyle = AppVisualStyle.MATERIAL_3,
   val quickTileMode: QuickTileMode = QuickTileMode.TOGGLE,
   val totalSessionsCompleted: Int = 0,
 ) {

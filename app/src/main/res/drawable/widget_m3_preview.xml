@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <!-- Organic 8-lobe Material 3 Expressive badge preview -->
+    <path
+        android:fillColor="#D71921"
+        android:pathData="M90,8 C104,8 109,18 122,22 C135,26 146,20 155,29 C164,38 158,49 162,62 C166,75 176,80 176,90 C176,100 166,105 162,118 C158,131 164,142 155,151 C146,160 135,154 122,158 C109,162 104,172 90,172 C76,172 71,162 58,158 C45,154 34,160 25,151 C16,142 22,131 18,118 C14,105 4,100 4,90 C4,80 14,75 18,62 C22,49 16,38 25,29 C34,20 45,26 58,22 C71,18 76,8 90,8 Z" />
+    <!-- Subtle inner progress ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M90,26 A64,64 0 1,1 89.9,26 Z"
+        android:strokeWidth="5"
+        android:strokeColor="#50FFFFFF" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M90,26 A64,64 0 1,1 32,117"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Minimalist coffee cup -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71,62 h30 v15 c0,9 -6.7,16 -15,16 s-15,-7 -15,-16 z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M101,67 h5 c4.4,0 8,3.6 8,8 s-3.6,8 -8,8 h-5"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M67,100 h38"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Minimal duration pill hint bars -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M66,116 h48 a5,5 0 0,1 0,10 h-48 a5,5 0 0,1 0,-10 z" />
+    <path
+        android:fillColor="#BFFFFFFF"
+        android:pathData="M76,134 h28 a3,3 0 0,1 0,6 h-28 a3,3 0 0,1 0,-6 z" />
+</vector>

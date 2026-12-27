@@ -92,12 +92,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.QuickTileMode
 import com.example.model.formatRemainingTime
 import com.example.tile.CaffeineTileService
+import com.example.ui.components.AppStyleSelectorCard
 import com.example.ui.components.CoffeeCupFillIcon
+import com.example.ui.components.M3WidgetShowcaseCard
+import com.example.ui.theme.LocalAppVisualStyle
 import com.example.ui.theme.NothingBorderDark
 import com.example.ui.theme.NothingBorderLight
 import com.example.ui.theme.NothingCharcoal
@@ -112,6 +116,7 @@ import kotlin.math.hypot
 fun WidgetSetupScreen(
   state: CaffeineState,
   activeWidgetCount: Int,
+  activeM3WidgetCount: Int,
   hasNotificationPermission: Boolean,
   onIncreaseDuration: () -> Unit,
   onDecreaseDuration: () -> Unit,
@@ -119,6 +124,7 @@ fun WidgetSetupScreen(
   onToggleAutoStopScreenOff: (Boolean) -> Unit,
   onSelectLowBatteryGuard: (Int) -> Unit,
   onSelectQuickTileMode: (QuickTileMode) -> Unit,
+  onSelectVisualStyle: (AppVisualStyle) -> Unit,
   onRequestNotificationPermission: () -> Unit,
   onRefreshWidgets: () -> Unit,
   modifier: Modifier = Modifier,
@@ -127,6 +133,120 @@ fun WidgetSetupScreen(
   val scrollState = rememberScrollState()
   var pinFeedback by remember { mutableStateOf<String?>(null) }
   var tileFeedback by remember { mutableStateOf<String?>(null) }
+  val isM3 = LocalAppVisualStyle.current == AppVisualStyle.MATERIAL_3
+  val totalPinned = activeWidgetCount + activeM3WidgetCount
+  val cardCorner = if (isM3) 28.dp else 22.dp
+  val cardColor = if (isM3) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface
+  val cardBorder = if (isM3) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+
+  val nothingWidgetCard: @Composable () -> Unit = {
+    Surface(
+      shape = RoundedCornerShape(if (isM3) 28.dp else 24.dp),
+      color = cardColor,
+      border = cardBorder,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Column(
+        modifier = Modifier.padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.Widgets,
+              contentDescription = null,
+              tint = NothingRed,
+              modifier = Modifier.size(16.dp),
+            )
+            Text(
+              text = if (isM3) "Classic Coffee Widget (2×2)" else "INTERACTIVE 2×2 COFFEE WIDGET",
+              style = if (isM3) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+
+          if (activeWidgetCount > 0) {
+            Surface(
+              shape = CircleShape,
+              color = if (isM3) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+              Text(
+                text = if (isM3) "$activeWidgetCount pinned" else "$activeWidgetCount PINNED",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+              )
+            }
+          }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        NothingWidget2x2LiveMirror(
+          state = state,
+          onToggle = onToggleCaffeine,
+          onSwipeLeftIncrease = onIncreaseDuration,
+          onSwipeRightDecrease = onDecreaseDuration,
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+          text =
+            if (isM3) "Tap cup to toggle · Swipe left/right or tap arrows to adjust time"
+            else "TAP CUP TO TOGGLE · SWIPE LEFT/RIGHT OR TAP ‹ › TO ADJUST TIME",
+          style = if (isM3) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Button(
+          onClick = {
+            pinFeedback = tryPinWidgetToHome(context)
+            onRefreshWidgets()
+          },
+          modifier = Modifier.fillMaxWidth().height(50.dp).testTag("pin_widget_button"),
+          shape = CircleShape,
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = if (isM3) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
+              contentColor = if (isM3) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onPrimary,
+            ),
+        ) {
+          Icon(
+            imageVector = Icons.Outlined.AddToHomeScreen,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = if (isM3) "Pin Classic 2×2 widget" else "PIN 2×2 WIDGET TO HOME",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+          )
+        }
+
+        if (pinFeedback != null) {
+          Spacer(modifier = Modifier.height(8.dp))
+          Text(
+            text = pinFeedback!!,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+          )
+        }
+      }
+    }
+  }
 
   Column(
     modifier =
@@ -148,124 +268,68 @@ fun WidgetSetupScreen(
       ) {
         Column {
           Text(
-            text = "WIDGET & OS",
+            text = if (isM3) "Widgets & OS" else "WIDGET & OS",
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
           )
           Text(
-            text = "NOTHING LAUNCHER 2×2 + QUICK SETTINGS",
-            style = MaterialTheme.typography.labelSmall,
+            text =
+              if (isM3) "Style, home widgets & quick settings"
+              else "NOTHING LAUNCHER 2×2 + QUICK SETTINGS",
+            style = if (isM3) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
 
         Surface(
           shape = CircleShape,
-          color = MaterialTheme.colorScheme.surface,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+          color = if (isM3 && totalPinned > 0) MaterialTheme.colorScheme.primaryContainer else cardColor,
+          border = cardBorder,
         ) {
           Text(
-            text = if (activeWidgetCount > 0) "$activeWidgetCount PINNED" else "2×2 WIDGET",
+            text =
+              if (isM3) {
+                if (totalPinned > 0) "$totalPinned pinned" else "2 widgets"
+              } else {
+                if (totalPinned > 0) "$totalPinned PINNED" else "2×2 WIDGETS"
+              },
             style = MaterialTheme.typography.labelMedium,
-            color = if (activeWidgetCount > 0) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (totalPinned > 0) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
           )
         }
       }
 
-      // Live Interactive 2x2 Home Screen Widget Preview
-      Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(16.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Icon(
-              imageVector = Icons.Outlined.Widgets,
-              contentDescription = null,
-              tint = NothingRed,
-              modifier = Modifier.size(16.dp),
-            )
-            Text(
-              text = "INTERACTIVE 2×2 COFFEE WIDGET",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+      // Prominent App Style Toggle: Modern Material 3 (Default) vs Nothing Style
+      AppStyleSelectorCard(
+        currentStyle = state.appVisualStyle,
+        onSelectStyle = onSelectVisualStyle,
+      )
 
-          Spacer(modifier = Modifier.height(14.dp))
-
-          // True 2x2 Square Coffee Cup Widget with Swipe Left (+Time), Swipe Right (-Time), Tap (ON/OFF)
-          NothingWidget2x2LiveMirror(
-            state = state,
-            onToggle = onToggleCaffeine,
-            onSwipeLeftIncrease = onIncreaseDuration,
-            onSwipeRightDecrease = onDecreaseDuration,
-          )
-
-          Spacer(modifier = Modifier.height(12.dp))
-
-          Text(
-            text = "TAP CUP TO TOGGLE · SWIPE LEFT/RIGHT OR TAP ‹ › TO ADJUST TIME",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-          )
-
-          Spacer(modifier = Modifier.height(14.dp))
-
-          Button(
-            onClick = {
-              pinFeedback = tryPinWidgetToHome(context)
-              onRefreshWidgets()
-            },
-            modifier = Modifier.fillMaxWidth().height(50.dp).testTag("pin_widget_button"),
-            shape = CircleShape,
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-              ),
-          ) {
-            Icon(
-              imageVector = Icons.Outlined.AddToHomeScreen,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-              text = "PIN 2×2 WIDGET TO HOME",
-              style = MaterialTheme.typography.labelLarge,
-              fontWeight = FontWeight.Bold,
-            )
-          }
-
-          if (pinFeedback != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-              text = pinFeedback!!,
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              textAlign = TextAlign.Center,
-            )
-          }
-        }
+      // Show the active visual style's signature widget first
+      if (isM3) {
+        M3WidgetShowcaseCard(
+          state = state,
+          activeM3WidgetCount = activeM3WidgetCount,
+          onToggleCaffeine = onToggleCaffeine,
+          onRefreshWidgets = onRefreshWidgets,
+        )
+        nothingWidgetCard()
+      } else {
+        nothingWidgetCard()
+        M3WidgetShowcaseCard(
+          state = state,
+          activeM3WidgetCount = activeM3WidgetCount,
+          onToggleCaffeine = onToggleCaffeine,
+          onRefreshWidgets = onRefreshWidgets,
+        )
       }
 
-      // Quick Settings Tile Mode & Placement Card (Nothing Phone 3 Control Center)
+      // Quick Settings Tile Mode & Placement Card
       Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(cardCorner),
+        color = cardColor,
+        border = cardBorder,
         modifier = Modifier.fillMaxWidth(),
       ) {
         val view = LocalView.current
@@ -274,19 +338,19 @@ fun WidgetSetupScreen(
             Icon(
               imageVector = Icons.Outlined.Tune,
               contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSurface,
+              tint = if (isM3) NothingRed else MaterialTheme.colorScheme.onSurface,
               modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-              text = "NOTHING OS QUICK SETTINGS TILE",
-              style = MaterialTheme.typography.labelMedium,
+              text = if (isM3) "Quick Settings tile" else "NOTHING OS QUICK SETTINGS TILE",
+              style = if (isM3) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
           }
 
           Text(
-            text = "TILE TAP BEHAVIOR",
+            text = if (isM3) "Tile tap behavior" else "TILE TAP BEHAVIOR",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -436,16 +500,16 @@ fun WidgetSetupScreen(
 
       // Hardware Safeguards & Appearance Settings
       Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(cardCorner),
+        color = cardColor,
+        border = cardBorder,
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
           Text(
-            text = "HARDWARE SAFEGUARDS",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = if (isM3) "Hardware safeguards" else "HARDWARE SAFEGUARDS",
+            style = if (isM3) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelSmall,
+            color = if (isM3) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
           )
 
           Row(
@@ -520,9 +584,9 @@ fun WidgetSetupScreen(
         }
       }
 
-      DeveloperCreditCard()
+      DeveloperCreditCard(isM3 = isM3)
 
-      SupportDeveloperCard()
+      SupportDeveloperCard(isM3 = isM3)
 
       Spacer(modifier = Modifier.height(16.dp))
     }
@@ -530,7 +594,7 @@ fun WidgetSetupScreen(
 }
 
 @Composable
-private fun DeveloperCreditCard() {
+private fun DeveloperCreditCard(isM3: Boolean) {
   val uriHandler = LocalUriHandler.current
   val openSafely: (String) -> Unit = { url ->
     try {
@@ -540,9 +604,9 @@ private fun DeveloperCreditCard() {
   }
 
   Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    shape = RoundedCornerShape(if (isM3) 28.dp else 22.dp),
+    color = if (isM3) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface,
+    border = if (isM3) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     modifier = Modifier.fillMaxWidth().testTag("developer_credit_card"),
   ) {
     Column(
@@ -630,14 +694,14 @@ private fun DeveloperCreditCard() {
 }
 
 @Composable
-private fun SupportDeveloperCard() {
+private fun SupportDeveloperCard(isM3: Boolean) {
   val uriHandler = LocalUriHandler.current
   val view = LocalView.current
 
   Surface(
-    shape = RoundedCornerShape(22.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    shape = RoundedCornerShape(if (isM3) 28.dp else 22.dp),
+    color = if (isM3) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface,
+    border = if (isM3) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     modifier = Modifier.fillMaxWidth().testTag("support_developer_card"),
   ) {
     Column(
@@ -693,39 +757,68 @@ private fun SupportDeveloperCard() {
         )
       }
 
-      Button(
-        onClick = {
-          NothingHaptics.performHeatingToggle(view, turningOn = true)
-          try {
-            uriHandler.openUri("https://bit.ly/m/shoaibhossain")
-          } catch (_: Exception) {
-          }
-        },
-        shape = CircleShape,
-        colors =
-          ButtonDefaults.buttonColors(
-            containerColor = NothingRed,
-            contentColor = Color.White,
-          ),
-        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_donate_button"),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.Coffee,
-          contentDescription = "Support developer",
-          modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-          text = "SUPPORT & DONATE",
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Bold,
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Icon(
-          imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-          contentDescription = null,
-          modifier = Modifier.size(14.dp),
-        )
+      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Button(
+          onClick = {
+            NothingHaptics.performHeatingToggle(view, turningOn = true)
+            try {
+              uriHandler.openUri("https://patreon.com/ShoaibHossain")
+            } catch (_: Exception) {
+            }
+          },
+          shape = CircleShape,
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = NothingRed,
+              contentColor = Color.White,
+            ),
+          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_patreon_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Outlined.Coffee,
+            contentDescription = "Support on Patreon",
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = if (isM3) "Support on Patreon" else "SUPPORT ON PATREON",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+          )
+          Spacer(modifier = Modifier.width(6.dp))
+          Icon(
+            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+          )
+        }
+
+        OutlinedButton(
+          onClick = {
+            NothingHaptics.performHeatingToggle(view, turningOn = true)
+            try {
+              uriHandler.openUri("https://bit.ly/m/shoaibhossain")
+            } catch (_: Exception) {
+            }
+          },
+          shape = CircleShape,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_donate_button"),
+        ) {
+          Text(
+            text = if (isM3) "More support links" else "MORE SUPPORT LINKS",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+          Spacer(modifier = Modifier.width(6.dp))
+          Icon(
+            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+            contentDescription = null,
+            tint = NothingRed,
+            modifier = Modifier.size(14.dp),
+          )
+        }
       }
     }
   }
@@ -1008,6 +1101,7 @@ private fun NothingWidget2x2LiveMirror(
         Box(
           modifier =
             Modifier
+              .minimumInteractiveComponentSize()
               .size(34.dp)
               .clip(CircleShape)
               .clickable { triggerDecrease() }
@@ -1043,6 +1137,7 @@ private fun NothingWidget2x2LiveMirror(
         Box(
           modifier =
             Modifier
+              .minimumInteractiveComponentSize()
               .size(34.dp)
               .clip(CircleShape)
               .clickable { triggerIncrease() }

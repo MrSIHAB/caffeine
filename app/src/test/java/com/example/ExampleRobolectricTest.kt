@@ -3,6 +3,7 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.CaffeineRepository
+import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,5 +60,36 @@ class ExampleRobolectricTest {
     assertTrue(repo.tick(nowElapsedMs = 500_000L + 10 * 60 * 60 * 1000L))
     assertTrue(repo.state.value.isActive)
     repo.deactivate()
+  }
+
+  @Test
+  fun `repository defaults to material 3 style and toggles cleanly`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val repo = CaffeineRepository.getInstance(context)
+    assertEquals(AppVisualStyle.MATERIAL_3, repo.state.value.appVisualStyle)
+
+    repo.setAppVisualStyle(AppVisualStyle.NOTHING)
+    assertEquals(AppVisualStyle.NOTHING, repo.state.value.appVisualStyle)
+
+    repo.setAppVisualStyle(AppVisualStyle.MATERIAL_3)
+    assertEquals(AppVisualStyle.MATERIAL_3, repo.state.value.appVisualStyle)
+  }
+
+  @Test
+  fun `repository stores multiple m3 widget durations independently and cleans up on delete`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val repo = CaffeineRepository.getInstance(context)
+
+    repo.setM3WidgetDuration(101, CaffeineDuration.THIRTY_MIN)
+    repo.setM3WidgetDuration(202, CaffeineDuration.INFINITE)
+
+    assertEquals(CaffeineDuration.THIRTY_MIN, repo.getM3WidgetDuration(101))
+    assertEquals(CaffeineDuration.INFINITE, repo.getM3WidgetDuration(202))
+    assertEquals(CaffeineDuration.FIFTEEN_MIN, repo.getM3WidgetDuration(303))
+
+    repo.removeM3WidgetDuration(101)
+    assertEquals(CaffeineDuration.FIFTEEN_MIN, repo.getM3WidgetDuration(101))
+    assertEquals(CaffeineDuration.INFINITE, repo.getM3WidgetDuration(202))
+    repo.removeM3WidgetDuration(202)
   }
 }

@@ -8,6 +8,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
+import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
@@ -31,6 +32,7 @@ class CaffeineRepository private constructor(context: Context) {
     val lowBattery = prefs.getInt(KEY_LOW_BATTERY_GUARD, 15)
     val themeName = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.name)
     val themeMode = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.DARK
+    val visualStyle = AppVisualStyle.fromId(prefs.getString(KEY_APP_VISUAL_STYLE, null))
     val quickTileMode = QuickTileMode.fromId(prefs.getString(KEY_QUICK_TILE_MODE, null))
     val sessions = prefs.getInt(KEY_SESSIONS_COUNT, 0)
 
@@ -61,6 +63,7 @@ class CaffeineRepository private constructor(context: Context) {
       autoStopOnScreenOff = autoStop,
       lowBatteryGuardPercent = lowBattery,
       themeMode = themeMode,
+      appVisualStyle = visualStyle,
       quickTileMode = quickTileMode,
       totalSessionsCompleted = sessions,
     )
@@ -203,6 +206,27 @@ class CaffeineRepository private constructor(context: Context) {
     _state.value = _state.value.copy(quickTileMode = mode)
   }
 
+  @Synchronized
+  fun setAppVisualStyle(style: AppVisualStyle) {
+    prefs.edit().putString(KEY_APP_VISUAL_STYLE, style.id).apply()
+    _state.value = _state.value.copy(appVisualStyle = style)
+  }
+
+  fun getM3WidgetDuration(appWidgetId: Int): CaffeineDuration {
+    val raw = prefs.getString(m3WidgetKey(appWidgetId), null)
+    return CaffeineDuration.fromId(raw)
+  }
+
+  fun setM3WidgetDuration(appWidgetId: Int, duration: CaffeineDuration) {
+    prefs.edit().putString(m3WidgetKey(appWidgetId), duration.id).apply()
+  }
+
+  fun removeM3WidgetDuration(appWidgetId: Int) {
+    prefs.edit().remove(m3WidgetKey(appWidgetId)).apply()
+  }
+
+  private fun m3WidgetKey(appWidgetId: Int): String = "$KEY_M3_WIDGET_PREFIX$appWidgetId"
+
   fun readDeviceTelemetry(context: Context): DeviceTelemetry {
     val batteryIntent =
       context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -255,8 +279,10 @@ class CaffeineRepository private constructor(context: Context) {
     private const val KEY_AUTO_STOP_SCREEN_OFF = "auto_stop_screen_off"
     private const val KEY_LOW_BATTERY_GUARD = "low_battery_guard"
     private const val KEY_THEME_MODE = "theme_mode"
+    private const val KEY_APP_VISUAL_STYLE = "app_visual_style"
     private const val KEY_QUICK_TILE_MODE = "quick_tile_mode"
     private const val KEY_SESSIONS_COUNT = "sessions_count"
+    private const val KEY_M3_WIDGET_PREFIX = "m3_widget_duration_"
 
     @Volatile private var instance: CaffeineRepository? = null
 

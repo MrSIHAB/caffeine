@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import com.example.model.QuickTileMode
 import com.example.model.formatRemainingTime
@@ -59,5 +60,13 @@ class ExampleUnitTest {
     assertEquals(QuickTileMode.TOGGLE, QuickTileMode.fromId("unknown"))
     assertEquals(QuickTileMode.CYCLE_1X1, QuickTileMode.fromId(QuickTileMode.CYCLE_1X1.id))
     assertEquals(QuickTileMode.DIALOG_2X1, QuickTileMode.fromId(QuickTileMode.DIALOG_2X1.id))
+  }
+
+  @Test
+  fun app_visual_style_defaults_to_material3_and_resolves_ids() {
+    assertEquals(AppVisualStyle.MATERIAL_3, AppVisualStyle.fromId(null))
+    assertEquals(AppVisualStyle.MATERIAL_3, AppVisualStyle.fromId("unknown"))
+    assertEquals(AppVisualStyle.MATERIAL_3, AppVisualStyle.fromId(AppVisualStyle.MATERIAL_3.id))
+    assertEquals(AppVisualStyle.NOTHING, AppVisualStyle.fromId(AppVisualStyle.NOTHING.id))
   }
 }
