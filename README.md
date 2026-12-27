@@ -7,8 +7,8 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 
 [![Version](https://img.shields.io/github/v/release/MrSIHAB/Caffeine?style=for-the-badge&logo=github&color=D71921)](https://github.com/MrSIHAB/caffeine/releases)
 [![License](https://img.shields.io/badge/License-MIT-121214?style=for-the-badge)](license.txt)
-[![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](docs/privacy.html)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/MrSIHAB/Caffeine/total?style=for-the-badge&logo=GitHub&color=000)
+<!-- [![Offline](https://img.shields.io/badge/Privacy-100%25%20Offline%20%26%20Ad--Free-121214?style=for-the-badge)](docs/privacy.html) -->
 
 [![Support Developer](https://img.shields.io/badge/Support-Patreon%20%26%20Coffee-D71921?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://bit.ly/m/shoaibhossain)
 
@@ -36,11 +36,28 @@ Keep your display awake for `15m`, `30m`, `45m`, `1h`, or `∞` without touching
 ## Features
 
 - **Dot-Matrix Glyph Dial** — Tap the coffee cup to start or stop keeping your screen awake, or swipe left/right with haptic detents to step through `15m`, `30m`, `45m`, `1h`, and `∞`.
-- **2×2 Home Screen Widget** — Interactive dot-matrix coffee widget with live countdown, quick preset stepping (`‹` / `›`), and automatic **Light & Dark mode** support.
-- **Quick Settings Tile** — Add Caffeine to your Android Control Center with three configurable modes: **Instant Toggle**, **1×1 Preset Cycle**, or **2×1 Duration Picker Dialog** (plus long-press for quick preferences).
+- **M3E** — Material 3 expressive design. Smooth and modern Ui enhancement.
+- **2×2 Home Screen Widget** — Interactive dot-matrix and m3e coffee widget with live countdown, quick preset, and automatic **Light & Dark mode** support.
+- **Quick Settings Tile** — Add Caffeine to your Android Control Center: Single press **Instant Toggle**, and long press **Duration Picker Dialog**.
 - **Smart Hardware Safeguards** — Automatically stops when you lock the screen or when an unplugged battery drops below `10%`, `15%`, or `20%`.
 - **Live Notification Controls** — Extend active timers by `+5 MIN` or `STOP` directly from the notification shade.
 - **100% Offline & Private** — Requests **no internet permission**, shows zero ads, and collects zero analytics or telemetry.
+
+---
+
+## Screenshots
+
+<div align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" height="120" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" height="120" />
+  <br />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" height="350" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" height="350" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" height="350" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" height="350" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" height="350" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" height="350" />
+</div>
 
 ---
 
