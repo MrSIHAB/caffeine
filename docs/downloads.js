@@ -8,7 +8,7 @@
  * 3. Set `enabled: true`
  */
 window.CAFFEINE_CONFIG = {
-  version: "1.0.2",
+  version: "1.1.0",
   packageName: "com.mrsihab.caffeine",
   minAndroid: "Android 7.0+ (API 24)",
   downloads: [

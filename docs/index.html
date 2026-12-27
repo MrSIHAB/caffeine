@@ -52,7 +52,7 @@
             </a>
           </div>
           <div class="meta-strip">
-            <span id="meta-version">VERSION: 1.0.2</span>
+            <span id="meta-version">VERSION: unknown</span>
             <span id="meta-package">PACKAGE: com.mrsihab.caffeine</span>
             <span id="meta-sdk">MIN SDK: ANDROID 7.0+</span>
             <span>INTERNET PERMISSION: NONE</span>
@@ -207,9 +207,20 @@
       const versionEl = document.getElementById("meta-version");
       const pkgEl = document.getElementById("meta-package");
       const sdkEl = document.getElementById("meta-sdk");
-      if (versionEl && cfg.version) versionEl.textContent = "VERSION: " + cfg.version;
       if (pkgEl && cfg.packageName) pkgEl.textContent = "PACKAGE: " + cfg.packageName;
       if (sdkEl && cfg.minAndroid) sdkEl.textContent = "MIN SDK: " + cfg.minAndroid.toUpperCase();
+      fetch("https://api.github.com/repos/MrSIHAB/caffeine/releases/latest")
+      .then((res) => res.json())
+      .then((data) => {
+        version = data.tag_name ? data.tag_name.replace(/^v/, "") : cfg.version;
+        if (versionEl && version) {
+          versionEl.textContent = "VERSION: " + version;
+        }
+      })
+      .catch((err) => {
+        versionEl.textContent = "VERSION: " + (cfg.version || "unknown");
+        console.error("Failed to fetch latest release version:", err);
+      });
 
       const badgesEl = document.getElementById("downloads-badges");
       const countEl = document.getElementById("download-channel-count");
