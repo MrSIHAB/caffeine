@@ -1,3 +1,5 @@
+@import url(carousel.css);
+
 :root {
   --bg: #f5f5f7;
   --surface: #ffffff;
@@ -39,7 +41,11 @@ html {
 }
 
 body {
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family:
+    "Space Grotesk",
+    system-ui,
+    -apple-system,
+    sans-serif;
   background-color: var(--bg);
   background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 20px 20px;
@@ -94,7 +100,7 @@ a {
 }
 
 .brand-name {
-  font-family: 'Doto', monospace;
+  font-family: "Doto", monospace;
   font-weight: 800;
   font-size: 1.45rem;
   letter-spacing: 0.08em;
@@ -108,7 +114,7 @@ a {
 }
 
 .nav-pill {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -116,7 +122,9 @@ a {
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
-  transition: border-color 0.2s ease, transform 0.15s ease;
+  transition:
+    border-color 0.2s ease,
+    transform 0.15s ease;
 }
 
 .nav-pill:hover {
@@ -146,7 +154,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -159,7 +167,7 @@ a {
 }
 
 .hero-title {
-  font-family: 'Doto', monospace;
+  font-family: "Doto", monospace;
   font-weight: 800;
   font-size: clamp(2.4rem, 5.2vw, 3.8rem);
   line-height: 1.05;
@@ -189,7 +197,7 @@ a {
   min-height: 48px;
   padding: 0 22px;
   border-radius: 999px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -197,7 +205,10 @@ a {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .btn:hover {
@@ -219,7 +230,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
   color: var(--text-muted);
 }
@@ -241,7 +252,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -258,7 +269,9 @@ a {
   justify-content: center;
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.25s ease, transform 0.12s ease;
+  transition:
+    border-color 0.25s ease,
+    transform 0.12s ease;
 }
 
 .dial-shell.active {
@@ -281,7 +294,9 @@ a {
   height: 6.5px;
   border-radius: 50%;
   background: transparent;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .cup-dot.outline {
@@ -315,7 +330,7 @@ a {
 }
 
 .readout-time {
-  font-family: 'Doto', monospace;
+  font-family: "Doto", monospace;
   font-size: 2.3rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -341,7 +356,7 @@ a {
 }
 
 .readout-sub {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   color: var(--red);
@@ -365,7 +380,7 @@ a {
   border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -393,14 +408,14 @@ a {
 }
 
 .section-title {
-  font-family: 'Doto', monospace;
+  font-family: "Doto", monospace;
   font-weight: 800;
   font-size: 1.75rem;
   letter-spacing: 0.06em;
 }
 
 .section-tag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -420,7 +435,7 @@ a {
 }
 
 .card-kicker {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   color: var(--red);
@@ -467,7 +482,9 @@ a {
   justify-content: center;
   max-width: 100%;
   text-decoration: none;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease;
 }
 
 .store-badge-img-link:hover {
@@ -505,7 +522,7 @@ a {
 }
 
 .policy-card h1 {
-  font-family: 'Doto', monospace;
+  font-family: "Doto", monospace;
   font-weight: 800;
   font-size: clamp(1.9rem, 4vw, 2.6rem);
   letter-spacing: 0.05em;
@@ -513,7 +530,7 @@ a {
 }
 
 .policy-meta {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.75rem;
   color: var(--text-muted);
   margin-bottom: 24px;
@@ -535,7 +552,7 @@ a {
 }
 
 .policy-section h2 {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.9rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -556,7 +573,7 @@ a {
 }
 
 .policy-section code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.84rem;
   padding: 2px 6px;
   border-radius: 6px;
@@ -577,7 +594,7 @@ a {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.75rem;
   color: var(--text-muted);
 }
