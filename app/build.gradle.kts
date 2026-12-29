@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
@@ -20,6 +21,24 @@ android {
     versionName = "1.1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    val envFile = rootProject.file(".env")
+    val envProps = Properties().apply {
+      if (envFile.exists()) {
+        envFile.inputStream().use { load(it) }
+      }
+    }
+    val admobAppId =
+      envProps.getProperty("ADMOB_APP_ID")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv("ADMOB_APP_ID")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: "ca-app-pub-6674882811106569~6483569018"
+    val admobRewardedUnitId =
+      envProps.getProperty("ADMOB_REWARDED_AD_UNIT_ID")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv("ADMOB_REWARDED_AD_UNIT_ID")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: "ca-app-pub-6674882811106569/2868803813"
+
+    manifestPlaceholders["admobAppId"] = admobAppId
+    buildConfigField("String", "ADMOB_REWARDED_UNIT_ID_DEFAULT", "\"$admobRewardedUnitId\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -130,6 +149,7 @@ dependencies {
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
+  implementation(libs.play.services.ads)
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

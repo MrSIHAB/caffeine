@@ -1,14 +1,17 @@
 package com.example.ui.screens
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,10 +58,14 @@ import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -92,6 +99,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ads.RewardedAdUiState
 import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
@@ -127,6 +135,10 @@ fun WidgetSetupScreen(
   onSelectVisualStyle: (AppVisualStyle) -> Unit,
   onRequestNotificationPermission: () -> Unit,
   onRefreshWidgets: () -> Unit,
+  adUiState: RewardedAdUiState,
+  onShowRewardedAd: (Activity, () -> Unit, () -> Unit) -> Unit,
+  onAdRewardEarned: () -> Int,
+  onRetryLoadAd: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -586,7 +598,14 @@ fun WidgetSetupScreen(
 
       DeveloperCreditCard(isM3 = isM3)
 
-      SupportDeveloperCard(isM3 = isM3)
+      ContributionCard(
+        isM3 = isM3,
+        adsWatchedCount = state.contributionAdsWatchedCount,
+        adUiState = adUiState,
+        onShowRewardedAd = onShowRewardedAd,
+        onAdRewardEarned = onAdRewardEarned,
+        onRetryLoadAd = onRetryLoadAd,
+      )
 
       Spacer(modifier = Modifier.height(16.dp))
     }
@@ -694,15 +713,25 @@ private fun DeveloperCreditCard(isM3: Boolean) {
 }
 
 @Composable
-private fun SupportDeveloperCard(isM3: Boolean) {
+private fun ContributionCard(
+  isM3: Boolean,
+  adsWatchedCount: Int,
+  adUiState: RewardedAdUiState,
+  onShowRewardedAd: (Activity, () -> Unit, () -> Unit) -> Unit,
+  onAdRewardEarned: () -> Int,
+  onRetryLoadAd: () -> Unit,
+) {
+  val context = LocalContext.current
   val uriHandler = LocalUriHandler.current
   val view = LocalView.current
+  var showThankYou by remember { mutableStateOf(false) }
+  var transientNotice by remember { mutableStateOf<String?>(null) }
 
   Surface(
     shape = RoundedCornerShape(if (isM3) 28.dp else 22.dp),
     color = if (isM3) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface,
     border = if (isM3) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    modifier = Modifier.fillMaxWidth().testTag("support_developer_card"),
+    modifier = Modifier.fillMaxWidth().testTag("contribution_card"),
   ) {
     Column(
       modifier = Modifier.padding(16.dp),
@@ -723,21 +752,26 @@ private fun SupportDeveloperCard(isM3: Boolean) {
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text(
-            text = "SUPPORT & DONATE",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = if (isM3) "Contribution" else "CONTRIBUTION",
+            style = if (isM3) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelSmall,
+            color = if (isM3) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
 
         Surface(
           shape = CircleShape,
-          color = MaterialTheme.colorScheme.surfaceVariant,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+          color =
+            if (isM3 && adsWatchedCount > 0) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant,
+          border = if (isM3) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+          modifier = Modifier.testTag("contribution_ads_count_badge"),
         ) {
           Text(
-            text = "PATREON · COFFEE",
+            text = if (isM3) "$adsWatchedCount watched" else "$adsWatchedCount WATCHED",
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            color =
+              if (adsWatchedCount > 0) NothingRed
+              else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
           )
         }
@@ -745,19 +779,48 @@ private fun SupportDeveloperCard(isM3: Boolean) {
 
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-          text = "Buy Shoaib a coffee",
+          text = "Support Caffeine's development",
           style = MaterialTheme.typography.titleLarge,
           color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
           text =
-            "Caffeine is free, offline, and ad-free. Support continued open-source development via Patreon or Buy Me a Coffee.",
+            "Core keep-awake features remain free and local. Contribute on Patreon or watch an optional rewarded video ad via Google AdMob (uses internet).",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
 
+      AnimatedVisibility(visible = showThankYou) {
+        Surface(
+          shape = RoundedCornerShape(16.dp),
+          color = if (isM3) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+          border = if (isM3) null else BorderStroke(1.dp, NothingRed.copy(alpha = 0.5f)),
+          modifier = Modifier.fillMaxWidth().testTag("contribution_thank_you_banner"),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.VolunteerActivism,
+              contentDescription = "Thank you for contributing",
+              tint = NothingRed,
+              modifier = Modifier.size(18.dp),
+            )
+            Text(
+              text = "Thanks for contributing! Ads watched: $adsWatchedCount",
+              style = MaterialTheme.typography.bodyMedium,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+        }
+      }
+
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Option 1: Patreon
         Button(
           onClick = {
             NothingHaptics.performHeatingToggle(view, turningOn = true)
@@ -772,16 +835,16 @@ private fun SupportDeveloperCard(isM3: Boolean) {
               containerColor = NothingRed,
               contentColor = Color.White,
             ),
-          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_patreon_button"),
+          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("contribute_patreon_button"),
         ) {
           Icon(
             imageVector = Icons.Outlined.Coffee,
-            contentDescription = "Support on Patreon",
+            contentDescription = "Contribute on Patreon",
             modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(8.dp))
           Text(
-            text = if (isM3) "Support on Patreon" else "SUPPORT ON PATREON",
+            text = if (isM3) "Patreon" else "PATREON",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
           )
@@ -793,36 +856,139 @@ private fun SupportDeveloperCard(isM3: Boolean) {
           )
         }
 
+        // Option 2: Watch an ad (opt-in Google AdMob rewarded video)
+        val isAdLoading = adUiState is RewardedAdUiState.Loading
+        val isAdShowing = adUiState is RewardedAdUiState.Showing
+        val isAdError = adUiState is RewardedAdUiState.Error
+        val watchAdEnabled = adUiState is RewardedAdUiState.Ready || isAdError
+
         OutlinedButton(
           onClick = {
-            NothingHaptics.performHeatingToggle(view, turningOn = true)
-            try {
-              uriHandler.openUri("https://bit.ly/m/shoaibhossain")
-            } catch (_: Exception) {
+            transientNotice = null
+            when (adUiState) {
+              is RewardedAdUiState.Ready -> {
+                val activity = context.findActivity()
+                if (activity == null) {
+                  transientNotice = "Unable to open ad from this screen."
+                  return@OutlinedButton
+                }
+                NothingHaptics.performHeatingToggle(view, turningOn = true)
+                onShowRewardedAd(
+                  activity,
+                  {
+                    onAdRewardEarned()
+                    NothingHaptics.performHeatingToggle(view, turningOn = true)
+                    showThankYou = true
+                    transientNotice = null
+                  },
+                  {
+                    transientNotice = "Ad unavailable right now. Please try again."
+                  },
+                )
+              }
+
+              is RewardedAdUiState.Error -> {
+                NothingHaptics.performSwipeDetent(view, hitBoundary = false)
+                onRetryLoadAd()
+              }
+
+              else -> Unit
             }
           },
+          enabled = watchAdEnabled,
           shape = CircleShape,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("support_donate_button"),
+          border =
+            BorderStroke(
+              1.dp,
+              if (watchAdEnabled) MaterialTheme.colorScheme.outline
+              else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+            ),
+          colors =
+            ButtonDefaults.outlinedButtonColors(
+              containerColor =
+                if (isM3) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
+              contentColor = MaterialTheme.colorScheme.onSurface,
+              disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("contribute_watch_ad_button"),
         ) {
+          when {
+            isAdLoading -> {
+              CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = NothingRed,
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(
+                text = if (isM3) "Loading ad…" else "LOADING AD…",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+              )
+            }
+
+            isAdShowing -> {
+              Text(
+                text = if (isM3) "Playing ad…" else "PLAYING AD…",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+              )
+            }
+
+            isAdError -> {
+              Icon(
+                imageVector = Icons.Outlined.Refresh,
+                contentDescription = "Retry loading ad",
+                tint = NothingRed,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(
+                text = if (isM3) "Retry ad" else "RETRY AD",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+              )
+            }
+
+            else -> {
+              Icon(
+                imageVector = Icons.Outlined.PlayCircle,
+                contentDescription = "Watch a rewarded ad",
+                tint = NothingRed,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(
+                text = if (isM3) "Watch an ad" else "WATCH AN AD",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+              )
+            }
+          }
+        }
+
+        val statusMessage =
+          transientNotice ?: (adUiState as? RewardedAdUiState.Error)?.message
+        if (statusMessage != null) {
           Text(
-            text = if (isM3) "More support links" else "MORE SUPPORT LINKS",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          Spacer(modifier = Modifier.width(6.dp))
-          Icon(
-            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = null,
-            tint = NothingRed,
-            modifier = Modifier.size(14.dp),
+            text = statusMessage,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("contribution_ad_status_text"),
           )
         }
       }
     }
   }
 }
+
+private tailrec fun Context.findActivity(): Activity? =
+  when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+  }
 
 @Composable
 private fun DeveloperLinkPill(

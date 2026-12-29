@@ -35,6 +35,7 @@ class CaffeineRepository private constructor(context: Context) {
     val visualStyle = AppVisualStyle.fromId(prefs.getString(KEY_APP_VISUAL_STYLE, null))
     val quickTileMode = QuickTileMode.fromId(prefs.getString(KEY_QUICK_TILE_MODE, null))
     val sessions = prefs.getInt(KEY_SESSIONS_COUNT, 0)
+    val adsWatched = prefs.getInt(KEY_CONTRIBUTION_ADS_WATCHED, 0)
 
     val wasActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
     val activeId = prefs.getString(KEY_ACTIVE_DURATION, null)
@@ -66,6 +67,7 @@ class CaffeineRepository private constructor(context: Context) {
       appVisualStyle = visualStyle,
       quickTileMode = quickTileMode,
       totalSessionsCompleted = sessions,
+      contributionAdsWatchedCount = adsWatched,
     )
   }
 
@@ -212,6 +214,14 @@ class CaffeineRepository private constructor(context: Context) {
     _state.value = _state.value.copy(appVisualStyle = style)
   }
 
+  @Synchronized
+  fun incrementContributionAdsWatched(): Int {
+    val updatedCount = _state.value.contributionAdsWatchedCount + 1
+    prefs.edit().putInt(KEY_CONTRIBUTION_ADS_WATCHED, updatedCount).apply()
+    _state.value = _state.value.copy(contributionAdsWatchedCount = updatedCount)
+    return updatedCount
+  }
+
   fun getM3WidgetDuration(appWidgetId: Int): CaffeineDuration {
     val raw = prefs.getString(m3WidgetKey(appWidgetId), null)
     return CaffeineDuration.fromId(raw)
@@ -282,6 +292,7 @@ class CaffeineRepository private constructor(context: Context) {
     private const val KEY_APP_VISUAL_STYLE = "app_visual_style"
     private const val KEY_QUICK_TILE_MODE = "quick_tile_mode"
     private const val KEY_SESSIONS_COUNT = "sessions_count"
+    private const val KEY_CONTRIBUTION_ADS_WATCHED = "contribution_ads_watched"
     private const val KEY_M3_WIDGET_PREFIX = "m3_widget_duration_"
 
     @Volatile private var instance: CaffeineRepository? = null

@@ -92,4 +92,19 @@ class ExampleRobolectricTest {
     assertEquals(CaffeineDuration.INFINITE, repo.getM3WidgetDuration(202))
     repo.removeM3WidgetDuration(202)
   }
+
+  @Test
+  fun `repository increments voluntary contribution ads watched counter`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val repo = CaffeineRepository.getInstance(context)
+    val initial = repo.state.value.contributionAdsWatchedCount
+
+    val first = repo.incrementContributionAdsWatched()
+    assertEquals(initial + 1, first)
+    assertEquals(first, repo.state.value.contributionAdsWatchedCount)
+
+    val second = repo.incrementContributionAdsWatched()
+    assertEquals(initial + 2, second)
+    assertEquals(second, repo.state.value.contributionAdsWatchedCount)
+  }
 }

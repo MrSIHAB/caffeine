@@ -139,6 +139,10 @@ class CaffeineViewModel(application: Application) : AndroidViewModel(application
     repository.setAppVisualStyle(style)
   }
 
+  fun onContributionAdWatched(): Int {
+    return repository.incrementContributionAdsWatched()
+  }
+
   fun refreshTelemetryAndWidgets() {
     _telemetry.value = repository.readDeviceTelemetry(appContext)
     _activeWidgetCount.value = readWidgetCount()

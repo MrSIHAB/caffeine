@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -52,6 +53,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ads.RewardedAdController
+import com.example.ads.RewardedAdUiState
 import com.example.model.AppVisualStyle
 import com.example.model.CaffeineState
 import com.example.model.DeviceTelemetry
@@ -69,16 +72,19 @@ private enum class CaffeineTab(val m3Label: String, val nothingLabel: String) {
 class MainActivity : ComponentActivity() {
 
   private val viewModel: CaffeineViewModel by viewModels()
+  private val rewardedAdController = RewardedAdController()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    rewardedAdController.initializeAndLoad(applicationContext)
 
     setContent {
       val state by viewModel.state.collectAsStateWithLifecycle()
       val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
       val widgetCount by viewModel.activeWidgetCount.collectAsStateWithLifecycle()
       val m3WidgetCount by viewModel.activeM3WidgetCount.collectAsStateWithLifecycle()
+      val adUiState by rewardedAdController.uiState.collectAsStateWithLifecycle()
 
       // Keep window screen-on flag synced while Activity is foregrounded and Caffeine is active
       LaunchedEffect(state.isActive) {
@@ -112,6 +118,17 @@ class MainActivity : ComponentActivity() {
           telemetry = telemetry,
           widgetCount = widgetCount,
           m3WidgetCount = m3WidgetCount,
+          adUiState = adUiState,
+          onShowRewardedAd = { activity, onRewardEarned, onUnavailable ->
+            rewardedAdController.showAd(
+              activity = activity,
+              onRewardEarned = onRewardEarned,
+              onUnavailable = onUnavailable,
+            )
+          },
+          onRetryLoadAd = {
+            rewardedAdController.loadAd(applicationContext)
+          },
         )
       }
     }
@@ -120,6 +137,11 @@ class MainActivity : ComponentActivity() {
   override fun onResume() {
     super.onResume()
     viewModel.refreshTelemetryAndWidgets()
+  }
+
+  override fun onDestroy() {
+    rewardedAdController.clear()
+    super.onDestroy()
   }
 }
 
@@ -130,6 +152,9 @@ private fun CaffeineAppShell(
   telemetry: DeviceTelemetry,
   widgetCount: Int,
   m3WidgetCount: Int,
+  adUiState: RewardedAdUiState,
+  onShowRewardedAd: (Activity, () -> Unit, () -> Unit) -> Unit,
+  onRetryLoadAd: () -> Unit,
 ) {
   val context = LocalContext.current
   val isM3 = state.appVisualStyle == AppVisualStyle.MATERIAL_3
@@ -222,9 +247,12 @@ private fun CaffeineAppShell(
               telemetry = telemetry,
               widgetCount = widgetCount,
               m3WidgetCount = m3WidgetCount,
+              adUiState = adUiState,
               hasNotificationPermission = hasNotificationPermission,
               viewModel = viewModel,
               onRequestNotificationIfNeeded = requestNotifIfNeeded,
+              onShowRewardedAd = onShowRewardedAd,
+              onRetryLoadAd = onRetryLoadAd,
             )
           }
         }
@@ -281,9 +309,12 @@ private fun CaffeineAppShell(
             telemetry = telemetry,
             widgetCount = widgetCount,
             m3WidgetCount = m3WidgetCount,
+            adUiState = adUiState,
             hasNotificationPermission = hasNotificationPermission,
             viewModel = viewModel,
             onRequestNotificationIfNeeded = requestNotifIfNeeded,
+            onShowRewardedAd = onShowRewardedAd,
+            onRetryLoadAd = onRetryLoadAd,
           )
         }
       }
@@ -299,9 +330,12 @@ private fun TabContent(
   telemetry: DeviceTelemetry,
   widgetCount: Int,
   m3WidgetCount: Int,
+  adUiState: RewardedAdUiState,
   hasNotificationPermission: Boolean,
   viewModel: CaffeineViewModel,
   onRequestNotificationIfNeeded: () -> Unit,
+  onShowRewardedAd: (Activity, () -> Unit, () -> Unit) -> Unit,
+  onRetryLoadAd: () -> Unit,
 ) {
   when (currentTab) {
     CaffeineTab.CAFFEINE ->
@@ -340,6 +374,10 @@ private fun TabContent(
         onSelectVisualStyle = viewModel::onSelectVisualStyle,
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
+        adUiState = adUiState,
+        onShowRewardedAd = onShowRewardedAd,
+        onAdRewardEarned = viewModel::onContributionAdWatched,
+        onRetryLoadAd = onRetryLoadAd,
       )
   }
 }
