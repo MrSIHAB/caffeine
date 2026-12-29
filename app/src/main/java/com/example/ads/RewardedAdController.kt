@@ -2,6 +2,8 @@ package com.example.ads
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.example.BuildConfig
 import com.google.android.gms.ads.AdError
@@ -30,6 +32,7 @@ class RewardedAdController(
   private val _uiState = MutableStateFlow<RewardedAdUiState>(RewardedAdUiState.Loading)
   val uiState: StateFlow<RewardedAdUiState> = _uiState.asStateFlow()
 
+  private val mainHandler = Handler(Looper.getMainLooper())
   private val isMobileAdsInitializing = AtomicBoolean(false)
   private val isMobileAdsInitialized = AtomicBoolean(false)
   private val isLoading = AtomicBoolean(false)
@@ -55,7 +58,7 @@ class RewardedAdController(
       MobileAds.initialize(appContext) {
         isMobileAdsInitialized.set(true)
         isMobileAdsInitializing.set(false)
-        loadAd(appContext)
+        mainHandler.post { loadAd(appContext) }
       }
     } catch (t: Throwable) {
       isMobileAdsInitializing.set(false)
@@ -129,7 +132,7 @@ class RewardedAdController(
       object : FullScreenContentCallback() {
         override fun onAdDismissedFullScreenContent() {
           rewardedAd = null
-          loadAd(appContext)
+          mainHandler.post { loadAd(appContext) }
         }
 
         override fun onAdFailedToShowFullScreenContent(adError: AdError) {
@@ -137,7 +140,7 @@ class RewardedAdController(
           rewardedAd = null
           _uiState.value = RewardedAdUiState.Error("Could not play ad. Tap to retry.")
           onUnavailable()
-          loadAd(appContext)
+          mainHandler.post { loadAd(appContext) }
         }
       }
 
