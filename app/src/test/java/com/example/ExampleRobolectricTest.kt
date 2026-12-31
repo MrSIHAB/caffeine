@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.data.CaffeineRepository
 import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
+import com.example.model.ContributorProfileSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -106,5 +107,29 @@ class ExampleRobolectricTest {
     val second = repo.incrementContributionAdsWatched()
     assertEquals(initial + 2, second)
     assertEquals(second, repo.state.value.contributionAdsWatchedCount)
+  }
+
+  @Test
+  fun `repository defaults contributor settings to anonymous and persists changes`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val repo = CaffeineRepository.getInstance(context)
+    assertTrue(repo.state.value.contributorSettings.isAnonymous)
+
+    val updated =
+      ContributorProfileSettings(
+        isAnonymous = false,
+        hasOpenedAdSettings = true,
+        displayName = "Shoaib",
+        redirectUrl = "https://github.com/MrSIHAB",
+        imageUrl = "https://avatars.githubusercontent.com/u/1",
+      )
+    repo.updateContributorSettings(updated)
+    assertFalse(repo.state.value.contributorSettings.isAnonymous)
+    assertTrue(repo.state.value.contributorSettings.hasOpenedAdSettings)
+    assertEquals("Shoaib", repo.state.value.contributorSettings.displayName)
+    assertEquals("https://github.com/MrSIHAB", repo.state.value.contributorSettings.redirectUrl)
+
+    // Restore anonymous default for clean shared state
+    repo.updateContributorSettings(ContributorProfileSettings(isAnonymous = true, hasOpenedAdSettings = false))
   }
 }

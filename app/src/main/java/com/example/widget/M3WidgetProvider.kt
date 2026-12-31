@@ -104,13 +104,15 @@ class M3WidgetProvider : AppWidgetProvider() {
       repository: CaffeineRepository,
     ) {
       val widgetDuration = repository.getM3WidgetDuration(appWidgetId)
-      val isThisWidgetActive = state.isActive && state.activeDuration == widgetDuration
-      val isInfinite = widgetDuration == CaffeineDuration.INFINITE
+      val isActive = state.isActive
+      val shownDuration =
+        if (isActive) (state.activeDuration ?: state.selectedDuration) else widgetDuration
+      val isInfinite = shownDuration == CaffeineDuration.INFINITE
       val isDark = isSystemDarkMode(context)
 
       val displayText =
         when {
-          !isThisWidgetActive -> widgetDuration.shortLabel
+          !isActive -> widgetDuration.shortLabel
           isInfinite -> "∞"
           else -> formatRemainingTime(state.remainingMs)
         }
@@ -118,9 +120,9 @@ class M3WidgetProvider : AppWidgetProvider() {
       val bitmap = M3WidgetRenderer.renderWidgetBitmap(
         context = context,
         durationText = displayText,
-        isActive = isThisWidgetActive,
+        isActive = isActive,
         isInfiniteMode = isInfinite,
-        progressFraction = if (isThisWidgetActive) state.progressFraction else 0f,
+        progressFraction = if (isActive) state.progressFraction else 0f,
         isDark = isDark,
       )
 
@@ -128,8 +130,8 @@ class M3WidgetProvider : AppWidgetProvider() {
       views.setImageViewBitmap(R.id.m3_widget_badge_image, bitmap)
 
       val actionDesc =
-        if (isThisWidgetActive) {
-          "Stop ${widgetDuration.label} Caffeine"
+        if (isActive) {
+          "Stop ${shownDuration.label} Caffeine"
         } else {
           "Keep screen awake for ${widgetDuration.label}"
         }
@@ -139,7 +141,7 @@ class M3WidgetProvider : AppWidgetProvider() {
       val toggleIntent = CaffeineService.buildServicePendingIntent(
         context = context,
         requestCode = 5000 + appWidgetId,
-        action = CaffeineService.ACTION_SELECT_PRESET,
+        action = CaffeineService.ACTION_TOGGLE,
         durationId = widgetDuration.id,
         fromWidget = true,
       )

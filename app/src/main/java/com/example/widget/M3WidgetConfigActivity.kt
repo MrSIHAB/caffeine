@@ -232,7 +232,7 @@ private fun M3WidgetConfigScreen(
           }
           Text(
             text =
-              "Tapping another preset widget while running switches directly to its duration. Long-press anytime to reconfigure.",
+              "Stays synced whenever Caffeine is active for any duration. Tap while running to stop, or long-press anytime to reconfigure.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),

@@ -1,0 +1,27 @@
+name = "caffeine-api"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "caffeine-contributors"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+# Public AdMob Rewarded Ad Unit ID (Google passes either full string or numeric suffix in SSV callbacks).
+ADMOB_REWARDED_AD_UNIT_ID = "ca-app-pub-6674882811106569/2868803813"
+# Allowed CORS origins for browser requests (comma-separated or * for public read endpoints).
+ALLOWED_ORIGINS = "*"
+
+# Configure private secrets via Wrangler CLI (never commit them here):
+#   wrangler secret put PATREON_ACCESS_TOKEN
+#   wrangler secret put PATREON_CAMPAIGN_ID
+#   wrangler secret put IP_HASH_SALT
+# Optional (increases Unavatar rate limits):
+#   wrangler secret put UNAVATAR_API_KEY

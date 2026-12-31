@@ -122,6 +122,7 @@ data class CaffeineState(
   val quickTileMode: QuickTileMode = QuickTileMode.TOGGLE,
   val totalSessionsCompleted: Int = 0,
   val contributionAdsWatchedCount: Int = 0,
+  val contributorSettings: ContributorProfileSettings = ContributorProfileSettings(),
 ) {
   val progressFraction: Float
     get() {

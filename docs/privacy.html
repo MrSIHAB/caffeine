@@ -39,13 +39,16 @@
         </div>
 
         <section class="policy-section">
-          <h2>1. Information &amp; Optional Advertising</h2>
+          <h2>1. Information, Optional Advertising &amp; Contributor Leaderboard</h2>
           <p>
-            Caffeine itself does not operate backend servers, require accounts, or collect your name, email, contacts, or location. However, to support the optional <strong>Watch an ad</strong> feature in the Contribution section, the app integrates the <strong>Google Mobile Ads (AdMob) SDK</strong>.
+            Caffeine's core keep-awake features do not require accounts or collect your name, email, contacts, or location. To support the optional <strong>Watch an ad</strong> feature in the Contribution section, the app integrates the <strong>Google Mobile Ads (AdMob) SDK</strong>.
           </p>
           <ul>
             <li>Google AdMob may process your device's advertising ID (<code>AD_ID</code>), IP address, diagnostic/performance data, and ad interaction signals to load, deliver, and measure optional rewarded video ads and prevent fraud.</li>
             <li>No ads play automatically. Rewarded video ads only appear when you explicitly tap <strong>Watch an ad</strong>.</li>
+            <li><strong>Anonymous mode is enabled by default.</strong> When anonymous mode is on, no personal contributor data is stored or sent to any Caffeine server.</li>
+            <li>If you choose to opt out of anonymous mode in Contribution settings, your voluntary <strong>display name</strong>, <strong>redirect link</strong>, optional <strong>image link</strong>, and server-verified ad watch count are stored in Caffeine's Cloudflare D1 database and shown publicly in the top contributors leaderboard. Only a temporary verification ID is sent to Google AdMob so the server can confirm completed ad views.</li>
+            <li>Sensitive websites and non-HTTPS links are blocked automatically. You can switch back to anonymous mode anytime.</li>
             <li>Data processed by Google AdMob is governed by <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--red); text-decoration: underline;">Google's Privacy Policy</a> and advertising controls in your Android settings.</li>
           </ul>
         </section>

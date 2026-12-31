@@ -36,9 +36,15 @@ android {
       envProps.getProperty("ADMOB_REWARDED_AD_UNIT_ID")?.trim()?.takeIf { it.isNotEmpty() }
         ?: System.getenv("ADMOB_REWARDED_AD_UNIT_ID")?.trim()?.takeIf { it.isNotEmpty() }
         ?: "ca-app-pub-6674882811106569/2868803813"
+    val contributorsApiBaseUrl =
+      (envProps.getProperty("CONTRIBUTORS_API_BASE_URL")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv("CONTRIBUTORS_API_BASE_URL")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: "")
+        .trimEnd('/')
 
     manifestPlaceholders["admobAppId"] = admobAppId
     buildConfigField("String", "ADMOB_REWARDED_UNIT_ID_DEFAULT", "\"$admobRewardedUnitId\"")
+    buildConfigField("String", "CONTRIBUTORS_API_BASE_URL", "\"$contributorsApiBaseUrl\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -130,7 +136,7 @@ dependencies {
   // implementation(libs.androidx.navigation.compose)
   // implementation(libs.androidx.room.ktx)
   // implementation(libs.androidx.room.runtime)
-  // implementation(libs.coil.compose)
+  implementation(libs.coil.compose)
   // implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)
   // Uncomment to use Firestore:
@@ -148,7 +154,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
-  // implementation(libs.okhttp)
+  implementation(libs.okhttp)
   implementation(libs.play.services.ads)
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)

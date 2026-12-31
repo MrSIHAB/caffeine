@@ -13,6 +13,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,6 +117,7 @@ class RewardedAdController(
 
   fun showAd(
     activity: Activity,
+    customData: String? = null,
     onRewardEarned: () -> Unit,
     onUnavailable: () -> Unit,
   ) {
@@ -145,6 +147,13 @@ class RewardedAdController(
       }
 
     try {
+      if (!customData.isNullOrBlank()) {
+        val options =
+          ServerSideVerificationOptions.Builder()
+            .setCustomData(customData)
+            .build()
+        currentAd.setServerSideVerificationOptions(options)
+      }
       currentAd.show(activity) {
         onRewardEarned()
       }

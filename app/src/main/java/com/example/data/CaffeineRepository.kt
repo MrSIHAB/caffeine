@@ -11,6 +11,7 @@ import android.provider.Settings
 import com.example.model.AppVisualStyle
 import com.example.model.CaffeineDuration
 import com.example.model.CaffeineState
+import com.example.model.ContributorProfileSettings
 import com.example.model.DeviceTelemetry
 import com.example.model.QuickTileMode
 import com.example.model.ThemeMode
@@ -36,6 +37,14 @@ class CaffeineRepository private constructor(context: Context) {
     val quickTileMode = QuickTileMode.fromId(prefs.getString(KEY_QUICK_TILE_MODE, null))
     val sessions = prefs.getInt(KEY_SESSIONS_COUNT, 0)
     val adsWatched = prefs.getInt(KEY_CONTRIBUTION_ADS_WATCHED, 0)
+    val contributorSettings =
+      ContributorProfileSettings(
+        isAnonymous = prefs.getBoolean(KEY_CONTRIB_ANONYMOUS, true),
+        hasOpenedAdSettings = prefs.getBoolean(KEY_CONTRIB_SETTINGS_OPENED, false),
+        displayName = prefs.getString(KEY_CONTRIB_NAME, "").orEmpty(),
+        redirectUrl = prefs.getString(KEY_CONTRIB_REDIRECT_URL, "").orEmpty(),
+        imageUrl = prefs.getString(KEY_CONTRIB_IMAGE_URL, "").orEmpty(),
+      )
 
     val wasActive = prefs.getBoolean(KEY_IS_ACTIVE, false)
     val activeId = prefs.getString(KEY_ACTIVE_DURATION, null)
@@ -68,6 +77,7 @@ class CaffeineRepository private constructor(context: Context) {
       quickTileMode = quickTileMode,
       totalSessionsCompleted = sessions,
       contributionAdsWatchedCount = adsWatched,
+      contributorSettings = contributorSettings,
     )
   }
 
@@ -222,6 +232,26 @@ class CaffeineRepository private constructor(context: Context) {
     return updatedCount
   }
 
+  @Synchronized
+  fun markAdSettingsOpened() {
+    val updated = _state.value.contributorSettings.copy(hasOpenedAdSettings = true)
+    prefs.edit().putBoolean(KEY_CONTRIB_SETTINGS_OPENED, true).apply()
+    _state.value = _state.value.copy(contributorSettings = updated)
+  }
+
+  @Synchronized
+  fun updateContributorSettings(settings: ContributorProfileSettings) {
+    val saved = settings.copy(hasOpenedAdSettings = true)
+    prefs.edit()
+      .putBoolean(KEY_CONTRIB_ANONYMOUS, saved.isAnonymous)
+      .putBoolean(KEY_CONTRIB_SETTINGS_OPENED, true)
+      .putString(KEY_CONTRIB_NAME, saved.displayName)
+      .putString(KEY_CONTRIB_REDIRECT_URL, saved.redirectUrl)
+      .putString(KEY_CONTRIB_IMAGE_URL, saved.imageUrl)
+      .apply()
+    _state.value = _state.value.copy(contributorSettings = saved)
+  }
+
   fun getM3WidgetDuration(appWidgetId: Int): CaffeineDuration {
     val raw = prefs.getString(m3WidgetKey(appWidgetId), null)
     return CaffeineDuration.fromId(raw)
@@ -293,6 +323,11 @@ class CaffeineRepository private constructor(context: Context) {
     private const val KEY_QUICK_TILE_MODE = "quick_tile_mode"
     private const val KEY_SESSIONS_COUNT = "sessions_count"
     private const val KEY_CONTRIBUTION_ADS_WATCHED = "contribution_ads_watched"
+    private const val KEY_CONTRIB_ANONYMOUS = "contrib_is_anonymous"
+    private const val KEY_CONTRIB_SETTINGS_OPENED = "contrib_settings_opened"
+    private const val KEY_CONTRIB_NAME = "contrib_display_name"
+    private const val KEY_CONTRIB_REDIRECT_URL = "contrib_redirect_url"
+    private const val KEY_CONTRIB_IMAGE_URL = "contrib_image_url"
     private const val KEY_M3_WIDGET_PREFIX = "m3_widget_duration_"
 
     @Volatile private var instance: CaffeineRepository? = null

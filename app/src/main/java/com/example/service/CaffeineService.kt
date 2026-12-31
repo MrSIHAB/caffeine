@@ -139,7 +139,10 @@ class CaffeineService : Service() {
         if (current.isActive) {
           stopCaffeineSession()
         } else {
-          startOrUpdateSession(current.selectedDuration)
+          val requested =
+            if (durationId != null) CaffeineDuration.fromId(durationId)
+            else current.selectedDuration
+          startOrUpdateSession(requested)
         }
         return START_NOT_STICKY
       }

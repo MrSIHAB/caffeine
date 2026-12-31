@@ -1,11 +1,20 @@
 package com.example
 
 import com.example.model.AppVisualStyle
+import com.example.model.CONTRIBUTION_THANK_YOU_MESSAGES
 import com.example.model.CaffeineDuration
 import com.example.model.QuickTileMode
+import com.example.model.formatCompactCount
+import com.example.model.formatCompactUsdFromCents
+import com.example.model.formatExactCount
 import com.example.model.formatRemainingTime
+import com.example.model.pickRandomThankYouMessage
+import com.example.util.UrlSafety
+import com.example.util.UrlValidationResult
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExampleUnitTest {
@@ -68,5 +77,48 @@ class ExampleUnitTest {
     assertEquals(AppVisualStyle.MATERIAL_3, AppVisualStyle.fromId("unknown"))
     assertEquals(AppVisualStyle.MATERIAL_3, AppVisualStyle.fromId(AppVisualStyle.MATERIAL_3.id))
     assertEquals(AppVisualStyle.NOTHING, AppVisualStyle.fromId(AppVisualStyle.NOTHING.id))
+  }
+
+  @Test
+  fun contributor_number_formatters_shorten_and_preserve_exact_counts() {
+    assertEquals("999", formatCompactCount(999))
+    assertEquals("1k", formatCompactCount(1_000))
+    assertEquals("1.3k", formatCompactCount(1_250))
+    assertEquals("1.5m", formatCompactCount(1_500_000))
+    assertEquals("2b", formatCompactCount(2_000_000_000))
+
+    assertEquals("5", formatCompactUsdFromCents(500))
+    assertEquals("5.5", formatCompactUsdFromCents(550))
+    assertEquals("1.5k", formatCompactUsdFromCents(150_000))
+    assertEquals("2.4m", formatCompactUsdFromCents(240_000_000))
+
+    assertEquals("1,250", formatExactCount(1_250))
+    assertEquals("1,000,042", formatExactCount(1_000_042))
+  }
+
+  @Test
+  fun thank_you_messages_have_at_least_fifteen_varied_entries() {
+    assertTrue(CONTRIBUTION_THANK_YOU_MESSAGES.size >= 15)
+    assertEquals(CONTRIBUTION_THANK_YOU_MESSAGES.size, CONTRIBUTION_THANK_YOU_MESSAGES.toSet().size)
+    val (idx1, msg1) = pickRandomThankYouMessage(null)
+    val (idx2, msg2) = pickRandomThankYouMessage(idx1)
+    assertTrue(msg1.isNotBlank() && msg2.isNotBlank())
+    assertTrue(idx1 != idx2)
+  }
+
+  @Test
+  fun url_safety_allows_https_normalizes_and_blocks_sensitive_or_private_hosts() {
+    val valid = UrlSafety.validateAndNormalize("https://www.github.com/MrSIHAB/?utm_source=app&fbclid=123")
+    assertEquals(UrlValidationResult.Valid("https://github.com/MrSIHAB"), valid)
+
+    assertTrue(UrlSafety.validateAndNormalize("http://example.com") is UrlValidationResult.Invalid)
+    assertTrue(UrlSafety.validateAndNormalize("https://pornhub.com/video") is UrlValidationResult.Invalid)
+    assertTrue(UrlSafety.validateAndNormalize("https://sub.onlyfans.com/me") is UrlValidationResult.Invalid)
+    assertTrue(UrlSafety.validateAndNormalize("https://localhost/admin") is UrlValidationResult.Invalid)
+    assertTrue(UrlSafety.validateAndNormalize("https://192.168.1.1/panel") is UrlValidationResult.Invalid)
+
+    assertTrue(UrlSafety.isSupportedSocialUrl("https://github.com/MrSIHAB"))
+    assertTrue(UrlSafety.isSupportedSocialUrl("https://www.reddit.com/user/test"))
+    assertFalse(UrlSafety.isSupportedSocialUrl("https://example.com/profile"))
   }
 }

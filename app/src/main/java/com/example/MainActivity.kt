@@ -57,6 +57,7 @@ import com.example.ads.RewardedAdController
 import com.example.ads.RewardedAdUiState
 import com.example.model.AppVisualStyle
 import com.example.model.CaffeineState
+import com.example.model.ContributorsUiState
 import com.example.model.DeviceTelemetry
 import com.example.ui.CaffeineViewModel
 import com.example.ui.screens.CaffeineHomeScreen
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
       val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
       val widgetCount by viewModel.activeWidgetCount.collectAsStateWithLifecycle()
       val m3WidgetCount by viewModel.activeM3WidgetCount.collectAsStateWithLifecycle()
+      val contributorsState by viewModel.contributorsState.collectAsStateWithLifecycle()
       val adUiState by rewardedAdController.uiState.collectAsStateWithLifecycle()
 
       // Keep window screen-on flag synced while Activity is foregrounded and Caffeine is active
@@ -119,9 +121,11 @@ class MainActivity : ComponentActivity() {
           widgetCount = widgetCount,
           m3WidgetCount = m3WidgetCount,
           adUiState = adUiState,
-          onShowRewardedAd = { activity, onRewardEarned, onUnavailable ->
+          contributorsState = contributorsState,
+          onShowRewardedAd = { activity, customData, onRewardEarned, onUnavailable ->
             rewardedAdController.showAd(
               activity = activity,
+              customData = customData,
               onRewardEarned = onRewardEarned,
               onUnavailable = onUnavailable,
             )
@@ -153,7 +157,8 @@ private fun CaffeineAppShell(
   widgetCount: Int,
   m3WidgetCount: Int,
   adUiState: RewardedAdUiState,
-  onShowRewardedAd: (Activity, () -> Unit, () -> Unit) -> Unit,
+  contributorsState: ContributorsUiState,
+  onShowRewardedAd: (Activity, String?, () -> Unit, () -> Unit) -> Unit,
   onRetryLoadAd: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -248,6 +253,7 @@ private fun CaffeineAppShell(
               widgetCount = widgetCount,
               m3WidgetCount = m3WidgetCount,
               adUiState = adUiState,
+              contributorsState = contributorsState,
               hasNotificationPermission = hasNotificationPermission,
               viewModel = viewModel,
               onRequestNotificationIfNeeded = requestNotifIfNeeded,
@@ -310,6 +316,7 @@ private fun CaffeineAppShell(
             widgetCount = widgetCount,
             m3WidgetCount = m3WidgetCount,
             adUiState = adUiState,
+            contributorsState = contributorsState,
             hasNotificationPermission = hasNotificationPermission,
             viewModel = viewModel,
             onRequestNotificationIfNeeded = requestNotifIfNeeded,
@@ -331,10 +338,11 @@ private fun TabContent(
   widgetCount: Int,
   m3WidgetCount: Int,
   adUiState: RewardedAdUiState,
+  contributorsState: ContributorsUiState,
   hasNotificationPermission: Boolean,
   viewModel: CaffeineViewModel,
   onRequestNotificationIfNeeded: () -> Unit,
-  onShowRewardedAd: (Activity, () -> Unit, () -> Unit) -> Unit,
+  onShowRewardedAd: (Activity, String?, () -> Unit, () -> Unit) -> Unit,
   onRetryLoadAd: () -> Unit,
 ) {
   when (currentTab) {
@@ -375,6 +383,14 @@ private fun TabContent(
         onRequestNotificationPermission = onRequestNotificationIfNeeded,
         onRefreshWidgets = viewModel::refreshTelemetryAndWidgets,
         adUiState = adUiState,
+        contributorsState = contributorsState,
+        onEnsureContributorsLoaded = viewModel::ensureContributorsLoaded,
+        onRefreshContributors = { viewModel.loadContributors(forceRefresh = true) },
+        onLoadMoreAdContributors = viewModel::loadMoreAdContributors,
+        onSaveContributorSettings = viewModel::saveContributorSettings,
+        onMarkAdSettingsOpened = viewModel::markAdSettingsOpened,
+        onPrepareAdIntent = viewModel::prepareAdIntentIfNeeded,
+        onResolveSocialAvatar = viewModel::resolveSocialAvatar,
         onShowRewardedAd = onShowRewardedAd,
         onAdRewardEarned = viewModel::onContributionAdWatched,
         onRetryLoadAd = onRetryLoadAd,
